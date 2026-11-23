@@ -36,6 +36,15 @@ public class SendMessageFields {
     private Object forwardIds;
 
     public static SendMessageFields of(String message) {
-        return SendMessageFields.builder().message(message).build();
+        return SendMessageFields.builder()
+                .message(message)
+                .build();
+    }
+
+    public static SendMessageFields of(String message, Keyboard keyboard) {
+        return SendMessageFields.builder()
+                .message(message)
+                .keyboard(keyboard)
+                .build();
     }
 }
