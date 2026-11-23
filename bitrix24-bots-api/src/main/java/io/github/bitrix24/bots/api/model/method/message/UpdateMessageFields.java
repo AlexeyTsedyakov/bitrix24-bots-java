@@ -33,6 +33,15 @@ public class UpdateMessageFields {
     private String urlPreview;
 
     public static UpdateMessageFields of(String message) {
-        return UpdateMessageFields.builder().message(message).build();
+        return UpdateMessageFields.builder()
+                .message(message)
+                .build();
+    }
+
+    public static UpdateMessageFields of(String message, Keyboard keyboard) {
+        return UpdateMessageFields.builder()
+                .message(message)
+                .keyboard(keyboard)
+                .build();
     }
 }
