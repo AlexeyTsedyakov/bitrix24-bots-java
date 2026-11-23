@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.method.message;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.github.bitrix24.bots.api.model.method.message.keyboard.Keyboard;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,17 +26,24 @@ public class UpdateMessageRequest {
     private Long messageId;
     private UpdateMessageFields fields;
 
-    public static UpdateMessageRequest of(Long messageId, String newMessage) {
-        return UpdateMessageRequest.builder()
-                .messageId(messageId)
-                .fields(UpdateMessageFields.of(newMessage))
-                .build();
-    }
-
     public static UpdateMessageRequest of(Long messageId, UpdateMessageFields fields) {
         return UpdateMessageRequest.builder()
                 .messageId(messageId)
                 .fields(fields)
+                .build();
+    }
+
+    public static UpdateMessageRequest of(Long messageId, String message) {
+        return UpdateMessageRequest.builder()
+                .messageId(messageId)
+                .fields(UpdateMessageFields.of(message))
+                .build();
+    }
+
+    public static UpdateMessageRequest of(Long messageId, String message, Keyboard keyboard) {
+        return UpdateMessageRequest.builder()
+                .messageId(messageId)
+                .fields(UpdateMessageFields.of(message, keyboard))
                 .build();
     }
 }
