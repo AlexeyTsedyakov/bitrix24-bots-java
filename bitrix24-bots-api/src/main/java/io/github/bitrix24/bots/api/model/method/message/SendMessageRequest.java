@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.method.message;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.github.bitrix24.bots.api.model.method.message.keyboard.Keyboard;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,6 +26,13 @@ public class SendMessageRequest {
     private String dialogId;
     private SendMessageFields fields;
 
+    public static SendMessageRequest of(String dialogId, SendMessageFields fields) {
+        return SendMessageRequest.builder()
+                .dialogId(dialogId)
+                .fields(fields)
+                .build();
+    }
+
     public static SendMessageRequest of(String dialogId, String message) {
         return SendMessageRequest.builder()
                 .dialogId(dialogId)
@@ -32,10 +40,10 @@ public class SendMessageRequest {
                 .build();
     }
 
-    public static SendMessageRequest of(String dialogId, SendMessageFields fields) {
+    public static SendMessageRequest of(String dialogId, String message, Keyboard keyboard) {
         return SendMessageRequest.builder()
                 .dialogId(dialogId)
-                .fields(fields)
+                .fields(SendMessageFields.of(message, keyboard))
                 .build();
     }
 }
