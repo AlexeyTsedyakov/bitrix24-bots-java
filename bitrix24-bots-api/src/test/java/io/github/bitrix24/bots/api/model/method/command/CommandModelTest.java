@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.method.command;
 
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
+import io.github.bitrix24.bots.api.model.method.message.ColorToken;
 import io.github.bitrix24.bots.api.model.method.message.attach.Attach;
 import io.github.bitrix24.bots.api.model.method.message.keyboard.Keyboard;
 import io.github.bitrix24.bots.api.model.method.message.keyboard.KeyboardButton;
@@ -137,7 +138,7 @@ class CommandModelTest {
     @DisplayName("Tests method.command.CommandAnswerFields serialization, deserialization, empty keyboard filter, and factory method")
     void testCommandAnswerFieldsSerialization() {
         Attach attach = Attach.builder()
-                .colorToken("primary")
+                .colorToken(ColorToken.PRIMARY)
                 .build()
                 .addMessage("Command output");
 
