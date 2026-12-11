@@ -238,7 +238,7 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
             JsonNode fieldsNode = objNode.get("fields");
             if (fieldsNode instanceof ObjectNode fn) {
                 JsonNode keyboardNode = fn.get("keyboard");
-                if (keyboardNode instanceof ObjectNode kn) {
+                if (keyboardNode instanceof ObjectNode kn && !kn.has("BOT_ID")) {
                     kn.put("BOT_ID", config.getBotId());
                 }
             }
