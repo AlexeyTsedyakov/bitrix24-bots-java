@@ -72,4 +72,12 @@ public interface MessageApi {
     default BitrixResponse<Boolean> sendTyping(String dialogId, int durationSeconds) {
         return sendTyping(SendTypingRequest.of(dialogId, durationSeconds));
     }
+
+    default BitrixResponse<Boolean> sendTyping(String dialogId, StatusMessageCode statusMessageCode) {
+        return sendTyping(SendTypingRequest.of(dialogId, statusMessageCode));
+    }
+
+    default BitrixResponse<Boolean> sendTyping(String dialogId, StatusMessageCode statusMessageCode, int durationSeconds) {
+        return sendTyping(SendTypingRequest.of(dialogId, statusMessageCode, durationSeconds));
+    }
 }

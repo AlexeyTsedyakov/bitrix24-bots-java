@@ -23,7 +23,7 @@ public class SendTypingRequest {
     @ToString.Exclude
     private String botToken;
     private String dialogId;
-    private String statusMessageCode;
+    private StatusMessageCode statusMessageCode;
     private Integer duration;
 
     public static SendTypingRequest of(String dialogId) {
@@ -33,6 +33,21 @@ public class SendTypingRequest {
     public static SendTypingRequest of(String dialogId, int durationSeconds) {
         return SendTypingRequest.builder()
                 .dialogId(dialogId)
+                .duration(durationSeconds)
+                .build();
+    }
+
+    public static SendTypingRequest of(String dialogId, StatusMessageCode statusMessageCode) {
+        return SendTypingRequest.builder()
+                .dialogId(dialogId)
+                .statusMessageCode(statusMessageCode)
+                .build();
+    }
+
+    public static SendTypingRequest of(String dialogId, StatusMessageCode statusMessageCode, int durationSeconds) {
+        return SendTypingRequest.builder()
+                .dialogId(dialogId)
+                .statusMessageCode(statusMessageCode)
                 .duration(durationSeconds)
                 .build();
     }
