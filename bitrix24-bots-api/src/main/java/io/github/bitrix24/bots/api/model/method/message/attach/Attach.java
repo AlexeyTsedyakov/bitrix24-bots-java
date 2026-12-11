@@ -3,6 +3,7 @@ package io.github.bitrix24.bots.api.model.method.message.attach;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.github.bitrix24.bots.api.model.method.message.ColorToken;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,9 +11,8 @@ import lombok.NoArgsConstructor;
 import lombok.extern.jackson.Jacksonized;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
 
 /**
  * Representation of a structured ATTACH card in Bitrix24 messages.
@@ -27,19 +27,23 @@ import java.util.Map;
 public class Attach {
 
     @JsonProperty("ID")
-    private String id;
+    private Long id;
+
+    @JsonProperty("COLOR_TOKEN")
+    private ColorToken colorToken;
 
     @JsonProperty("COLOR")
     private String color;
 
-    @JsonProperty("COLOR_TOKEN")
-    private String colorToken;
+    @JsonProperty("DESCRIPTION")
+    private String description;
 
     @JsonProperty("BLOCKS")
     @Builder.Default
-    private List<Map<String, Object>> blocks = new ArrayList<>();
+    private List<AttachBlock> blocks = new ArrayList<>();
 
-    public Attach addBlock(Map<String, Object> block) {
+    public Attach addBlock(AttachBlock block) {
+        Objects.requireNonNull(block, "block must not be null");
         if (blocks == null) {
             blocks = new ArrayList<>();
         }
@@ -48,66 +52,71 @@ public class Attach {
     }
 
     public Attach addMessage(String text) {
-        Map<String, Object> block = new HashMap<>();
-        block.put("MESSAGE", text);
-        return addBlock(block);
+        return addBlock(AttachBlock.message(text));
+    }
+
+    public Attach addLink(AttachLink link) {
+        return addBlock(AttachBlock.link(link));
     }
 
     public Attach addLink(String name, String link, String desc, String preview) {
-        Map<String, Object> block = new HashMap<>();
-        Map<String, Object> linkData = new HashMap<>();
-        linkData.put("NAME", name);
-        linkData.put("LINK", link);
-        if (desc != null) {
-            linkData.put("DESC", desc);
-        }
-        if (preview != null) {
-            linkData.put("PREVIEW", preview);
-        }
-        block.put("LINK", linkData);
-        return addBlock(block);
+        return addLink(AttachLink.of(name, link, desc, preview));
+    }
+
+    public Attach addUser(AttachUser user) {
+        return addBlock(AttachBlock.user(user));
+    }
+
+    public Attach addUser(String name, String avatar, String link) {
+        return addUser(AttachUser.of(name, avatar, link));
+    }
+
+    public Attach addGrid(List<AttachGridItem> gridItems) {
+        return addBlock(AttachBlock.grid(gridItems));
+    }
+
+    public Attach addGrid(AttachGridItem... gridItems) {
+        return addBlock(AttachBlock.grid(gridItems));
+    }
+
+    public Attach addImage(AttachImage image) {
+        return addBlock(AttachBlock.image(image));
+    }
+
+    public Attach addImages(List<AttachImage> images) {
+        return addBlock(AttachBlock.images(images));
     }
 
     public Attach addImage(String name, String link, String preview) {
-        Map<String, Object> block = new HashMap<>();
-        Map<String, Object> imgData = new HashMap<>();
-        imgData.put("NAME", name);
-        imgData.put("LINK", link);
-        if (preview != null) {
-            imgData.put("PREVIEW", preview);
-        }
-        block.put("IMAGE", imgData);
-        return addBlock(block);
+        return addImage(AttachImage.of(name, link, preview));
+    }
+
+    public Attach addFile(AttachFile file) {
+        return addBlock(AttachBlock.file(file));
+    }
+
+    public Attach addFiles(List<AttachFile> files) {
+        return addBlock(AttachBlock.files(files));
     }
 
     public Attach addFile(String name, String link) {
-        return addFile(name, link, null);
+        return addFile(AttachFile.of(name, link));
     }
 
     public Attach addFile(String name, String link, Long size) {
-        Map<String, Object> block = new HashMap<>();
-        Map<String, Object> fileData = new HashMap<>();
-        fileData.put("NAME", name);
-        fileData.put("LINK", link);
-        if (size != null) {
-            fileData.put("SIZE", size);
-        }
-        block.put("FILE", fileData);
-        return addBlock(block);
+        return addFile(AttachFile.of(name, link, size));
     }
 
     public Attach addDelimiter() {
-        Map<String, Object> block = new HashMap<>();
-        Map<String, Object> delim = new HashMap<>();
-        delim.put("DELIMITER", "Y");
-        block.put("DELIMITER", delim);
-        return addBlock(block);
+        return addBlock(AttachBlock.delimiter());
     }
 
-    public Attach addGrid(List<Map<String, Object>> gridItems) {
-        Map<String, Object> block = new HashMap<>();
-        block.put("GRID", gridItems);
-        return addBlock(block);
+    public Attach addDelimiter(AttachDelimiter delimiter) {
+        return addBlock(AttachBlock.delimiter(delimiter));
+    }
+
+    public Attach addDelimiter(Integer size, String color) {
+        return addDelimiter(AttachDelimiter.of(size, color));
     }
 
     public static Attach ofMessage(String message) {

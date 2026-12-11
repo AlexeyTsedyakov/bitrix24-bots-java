@@ -1,21 +1,18 @@
 package io.github.bitrix24.bots.api.client;
 
 import io.github.bitrix24.bots.api.exception.BitrixApiException;
-import io.github.bitrix24.bots.api.model.method.bot.*;
-import io.github.bitrix24.bots.api.model.method.message.ReadMessageResult;
-import io.github.bitrix24.bots.api.model.method.message.SendMessageFields;
-import io.github.bitrix24.bots.api.model.method.message.SendMessageRequest;
-import io.github.bitrix24.bots.api.model.method.message.SendMessageResult;
-import io.github.bitrix24.bots.api.model.method.message.attach.Attach;
-import io.github.bitrix24.bots.api.model.method.message.keyboard.Keyboard;
-import io.github.bitrix24.bots.api.model.method.message.keyboard.KeyboardButton;
-import io.github.bitrix24.bots.api.model.method.command.CommandRegisterResult;
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
 import io.github.bitrix24.bots.api.model.common.batch.BatchResult;
+import io.github.bitrix24.bots.api.model.method.bot.*;
+import io.github.bitrix24.bots.api.model.method.command.CommandRegisterResult;
 import io.github.bitrix24.bots.api.model.method.event.EventGetResult;
 import io.github.bitrix24.bots.api.model.method.event.EventType;
 import io.github.bitrix24.bots.api.model.method.file.FileDownloadResult;
 import io.github.bitrix24.bots.api.model.method.file.FileUploadResult;
+import io.github.bitrix24.bots.api.model.method.message.*;
+import io.github.bitrix24.bots.api.model.method.message.attach.Attach;
+import io.github.bitrix24.bots.api.model.method.message.keyboard.Keyboard;
+import io.github.bitrix24.bots.api.model.method.message.keyboard.KeyboardButton;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
@@ -208,7 +205,7 @@ class BitrixApiClientTest {
                 KeyboardButton.link("Website", "https://example.com"),
                 KeyboardButton.put("Help", "/help")
         );
-        Attach attach = Attach.builder().colorToken("primary").build().addMessage("Attached card");
+        Attach attach = Attach.builder().colorToken(ColorToken.PRIMARY).build().addMessage("Attached card");
 
         SendMessageRequest request = SendMessageRequest.builder()
                 .dialogId("chat5")

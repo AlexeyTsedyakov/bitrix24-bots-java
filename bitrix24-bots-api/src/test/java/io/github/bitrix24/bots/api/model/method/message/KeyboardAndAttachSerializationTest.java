@@ -73,9 +73,10 @@ class KeyboardAndAttachSerializationTest {
     @DisplayName("Should serialize Attach card with uppercase properties and various blocks")
     void testAttachSerialization() {
         Attach attach = Attach.builder()
-                .id("card1")
+                .id(1L)
                 .color("#29619b")
-                .colorToken("primary")
+                .colorToken(ColorToken.PRIMARY)
+                .description("Card summary")
                 .build()
                 .addMessage("Notice title")
                 .addLink("Details", "https://example.com", "Description text", "https://example.com/preview.png")
@@ -84,16 +85,20 @@ class KeyboardAndAttachSerializationTest {
 
         String json = BitrixJsonMapper.toJson(attach);
 
-        assertThat(json).contains("\"ID\":\"card1\"");
+        assertThat(json).contains("\"ID\":1");
         assertThat(json).contains("\"COLOR\":\"#29619b\"");
         assertThat(json).contains("\"COLOR_TOKEN\":\"primary\"");
+        assertThat(json).contains("\"DESCRIPTION\":\"Card summary\"");
         assertThat(json).contains("\"BLOCKS\":[");
         assertThat(json).contains("\"MESSAGE\":\"Notice title\"");
         assertThat(json).contains("\"LINK\":{");
         assertThat(json).contains("\"NAME\":\"Details\"");
         assertThat(json).contains("\"LINK\":\"https://example.com\"");
-        assertThat(json).contains("\"IMAGE\":{");
+        assertThat(json).contains("\"IMAGE\":[{");
         assertThat(json).contains("\"NAME\":\"Diagram\"");
-        assertThat(json).contains("\"DELIMITER\":{\"DELIMITER\":\"Y\"}");
+        assertThat(json).contains("\"DELIMITER\":{\"SIZE\":200}");
+
+        Attach deserialized = BitrixJsonMapper.fromJson(json, Attach.class);
+        assertThat(deserialized).isEqualTo(attach);
     }
 }
