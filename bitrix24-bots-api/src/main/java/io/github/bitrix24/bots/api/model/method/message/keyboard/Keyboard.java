@@ -23,13 +23,12 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Keyboard {
 
+    @JsonProperty("BOT_ID")
+    private Long botId;
+
     @JsonProperty("BUTTONS")
     @Builder.Default
     private List<KeyboardButton> buttons = new ArrayList<>();
-
-    public List<KeyboardButton> getButtons() {
-        return buttons;
-    }
 
     @JsonIgnore
     public boolean isEmpty() {
