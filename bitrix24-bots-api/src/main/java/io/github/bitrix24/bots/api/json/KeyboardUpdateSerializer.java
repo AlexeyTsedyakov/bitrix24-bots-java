@@ -1,5 +1,6 @@
 package io.github.bitrix24.bots.api.json;
 
+import io.github.bitrix24.bots.api.model.common.BitrixFlag;
 import io.github.bitrix24.bots.api.model.method.message.keyboard.Keyboard;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonGenerator;
@@ -28,7 +29,7 @@ public class KeyboardUpdateSerializer extends ValueSerializer<Keyboard> {
     @Override
     public void serialize(Keyboard value, JsonGenerator gen, SerializationContext ctxt) throws JacksonException {
         if (value == null || value.isEmpty()) {
-            gen.writeString("N");
+            gen.writeString(BitrixFlag.N.name());
         } else if (defaultSerializer != null) {
             defaultSerializer.serialize(value, gen, ctxt);
         } else {

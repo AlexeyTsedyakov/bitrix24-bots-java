@@ -1,9 +1,13 @@
 package io.github.bitrix24.bots.api.model.method.message;
 
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
+import io.github.bitrix24.bots.api.model.common.BitrixFlag;
 import io.github.bitrix24.bots.api.model.method.message.attach.Attach;
 import io.github.bitrix24.bots.api.model.method.message.keyboard.Keyboard;
 import io.github.bitrix24.bots.api.model.method.message.keyboard.KeyboardButton;
+import io.github.bitrix24.bots.api.model.method.message.keyboard.KeyboardButtonContext;
+import io.github.bitrix24.bots.api.model.method.message.keyboard.KeyboardButtonDisplay;
+import io.github.bitrix24.bots.api.model.method.message.keyboard.KeyboardButtonType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -19,16 +23,16 @@ class KeyboardAndAttachSerializationTest {
                 KeyboardButton.newLine(),
                 KeyboardButton.builder()
                         .text("Trigger Command")
-                        .type("BUTTON")
+                        .type(KeyboardButtonType.BUTTON)
                         .command("help")
                         .commandParams("full")
-                        .block("Y")
-                        .disabled("N")
-                        .context("ALL")
-                        .display("LINE")
+                        .block(BitrixFlag.Y)
+                        .disabled(BitrixFlag.N)
+                        .context(KeyboardButtonContext.ALL)
+                        .display(KeyboardButtonDisplay.LINE)
                         .width(200)
                         .bgColor("#29619b")
-                        .bgColorToken("primary")
+                        .bgColorToken(ColorToken.PRIMARY)
                         .textColor("#ffffff")
                         .offBgColor("#cccccc")
                         .offTextColor("#666666")
