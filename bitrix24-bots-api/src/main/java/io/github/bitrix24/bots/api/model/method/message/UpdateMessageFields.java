@@ -3,6 +3,7 @@ package io.github.bitrix24.bots.api.model.method.message;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.github.bitrix24.bots.api.json.KeyboardUpdateSerializer;
+import io.github.bitrix24.bots.api.model.common.BitrixFlag;
 import io.github.bitrix24.bots.api.model.method.message.attach.Attach;
 import io.github.bitrix24.bots.api.model.method.message.keyboard.Keyboard;
 import lombok.AllArgsConstructor;
@@ -30,7 +31,7 @@ public class UpdateMessageFields {
     @JsonSerialize(using = KeyboardUpdateSerializer.class)
     private Keyboard keyboard;
 
-    private String urlPreview;
+    private BitrixFlag urlPreview;
 
     public static UpdateMessageFields of(String message) {
         return UpdateMessageFields.builder()
