@@ -1,11 +1,13 @@
 package io.github.bitrix24.bots.api.model.common;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.extern.jackson.Jacksonized;
 
 /**
  * Standard error response structure returned by Bitrix24 REST API.
@@ -14,11 +16,14 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Jacksonized
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class BitrixErrorResponse {
 
     /**
      * Error code (e.g., BOT_NOT_FOUND, INVALID_CREDENTIALS, QUERY_LIMIT_EXCEEDED).
+     * May be an empty string {@code ""} for certain validation/not-found errors.
      */
     private String error;
 
@@ -27,15 +32,4 @@ public class BitrixErrorResponse {
      */
     @JsonProperty("error_description")
     private String errorDescription;
-
-    /**
-     * Exception class or technical detail name if provided.
-     */
-    @JsonProperty("error_exception")
-    private String errorException;
-
-    /**
-     * Argument name that caused the validation failure if applicable.
-     */
-    private String argument;
 }
