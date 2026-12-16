@@ -2,6 +2,7 @@ package io.github.bitrix24.bots.api.client;
 
 import io.github.bitrix24.bots.api.exception.BitrixApiException;
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
+import io.github.bitrix24.bots.api.model.common.BooleanResult;
 import io.github.bitrix24.bots.api.model.common.batch.BatchResult;
 import io.github.bitrix24.bots.api.model.method.bot.*;
 import io.github.bitrix24.bots.api.model.method.command.CommandRegisterResult;
@@ -177,7 +178,7 @@ class BitrixApiClientTest {
         String jsonResponse = "{\"result\": {\"result\": true}}";
         server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
 
-        BitrixResponse<BotUnregisterResult> response = client.bot().unregister(456L);
+        BitrixResponse<BooleanResult> response = client.bot().unregister(456L);
 
         assertThat(response.isSuccess()).isTrue();
         assertThat(response.getResultOrThrow().getResult()).isTrue();
@@ -237,9 +238,9 @@ class BitrixApiClientTest {
     void testMessageUpdateDeleteRead() throws InterruptedException {
         // 1. update
         server.enqueue(new MockResponse().setBody("{\"result\": {\"result\": true}}").setHeader("Content-Type", "application/json"));
-        BitrixResponse<Boolean> updateResp = client.message().update(789L, "Updated message");
+        BitrixResponse<BooleanResult> updateResp = client.message().update(789L, "Updated message");
         assertThat(updateResp.isSuccess()).isTrue();
-        assertThat(updateResp.getResultOrThrow()).isTrue();
+        assertThat(updateResp.getResultOrThrow().getResult()).isTrue();
 
         RecordedRequest req1 = server.takeRequest();
         assertThat(req1.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.Message.update");
@@ -247,9 +248,9 @@ class BitrixApiClientTest {
 
         // 2. delete
         server.enqueue(new MockResponse().setBody("{\"result\": {\"result\": true}}").setHeader("Content-Type", "application/json"));
-        BitrixResponse<Boolean> delResp = client.message().delete(789L);
+        BitrixResponse<BooleanResult> delResp = client.message().delete(789L);
         assertThat(delResp.isSuccess()).isTrue();
-        assertThat(delResp.getResultOrThrow()).isTrue();
+        assertThat(delResp.getResultOrThrow().getResult()).isTrue();
 
         RecordedRequest req2 = server.takeRequest();
         assertThat(req2.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.Message.delete");
@@ -275,9 +276,9 @@ class BitrixApiClientTest {
 
         // 4. sendTyping
         server.enqueue(new MockResponse().setBody("{\"result\": {\"result\": true}}").setHeader("Content-Type", "application/json"));
-        BitrixResponse<Boolean> typingResp = client.message().sendTyping("chat5", 15);
+        BitrixResponse<BooleanResult> typingResp = client.message().sendTyping("chat5", 15);
         assertThat(typingResp.isSuccess()).isTrue();
-        assertThat(typingResp.getResultOrThrow()).isTrue();
+        assertThat(typingResp.getResultOrThrow().getResult()).isTrue();
 
         RecordedRequest req4 = server.takeRequest();
         assertThat(req4.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.InputAction.notify");
@@ -311,18 +312,18 @@ class BitrixApiClientTest {
 
         // 2. answer
         server.enqueue(new MockResponse().setBody("{\"result\": {\"result\": true}}").setHeader("Content-Type", "application/json"));
-        BitrixResponse<Boolean> ansResp = client.command().answer(42L, 789L, "chat5", "Command response text");
+        BitrixResponse<BooleanResult> ansResp = client.command().answer(42L, 789L, "chat5", "Command response text");
         assertThat(ansResp.isSuccess()).isTrue();
-        assertThat(ansResp.getResultOrThrow()).isTrue();
+        assertThat(ansResp.getResultOrThrow().getResult()).isTrue();
 
         RecordedRequest req2 = server.takeRequest();
         assertThat(req2.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Command.answer");
 
         // 3. unregister
         server.enqueue(new MockResponse().setBody("{\"result\": {\"result\": true}}").setHeader("Content-Type", "application/json"));
-        BitrixResponse<Boolean> unregResp = client.command().unregister(42L);
+        BitrixResponse<BooleanResult> unregResp = client.command().unregister(42L);
         assertThat(unregResp.isSuccess()).isTrue();
-        assertThat(unregResp.getResultOrThrow()).isTrue();
+        assertThat(unregResp.getResultOrThrow().getResult()).isTrue();
 
         RecordedRequest req3 = server.takeRequest();
         assertThat(req3.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Command.unregister");
@@ -446,7 +447,8 @@ class BitrixApiClientTest {
 
         try (BitrixApiClient oauthClient = BitrixApiClient.create(oauthConfig)) {
             server.enqueue(new MockResponse().setBody("{\"result\": true}").setHeader("Content-Type", "application/json"));
-            oauthClient.callMethod("user.current", null, Boolean.class);
+            BitrixResponse<Boolean> directBoolResp = oauthClient.callMethod("user.current", null, Boolean.class);
+            assertThat(directBoolResp.getResultOrThrow()).isTrue();
 
             RecordedRequest request = server.takeRequest();
             assertThat(request.getHeader("Authorization")).isEqualTo("Bearer test_access_token_xyz");

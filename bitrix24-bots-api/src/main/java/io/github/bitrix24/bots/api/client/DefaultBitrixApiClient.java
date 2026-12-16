@@ -9,6 +9,7 @@ import io.github.bitrix24.bots.api.model.method.command.CommandRegisterResult;
 import io.github.bitrix24.bots.api.model.method.command.CommandUnregisterRequest;
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
 import io.github.bitrix24.bots.api.model.common.BitrixTime;
+import io.github.bitrix24.bots.api.model.common.BooleanResult;
 import io.github.bitrix24.bots.api.model.common.batch.BatchRequest;
 import io.github.bitrix24.bots.api.model.common.batch.BatchResult;
 import io.github.bitrix24.bots.api.model.method.event.EventGetRequest;
@@ -107,7 +108,6 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public <T> BitrixResponse<T> callMethod(String method, Object params, JavaType responseType) {
         Objects.requireNonNull(method, "method cannot be null");
         Objects.requireNonNull(responseType, "responseType cannot be null");
@@ -166,18 +166,8 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
 
         if (resultNode != null && !resultNode.isNull()) {
             try {
-                if (isBooleanType(responseType)) {
-                    if (resultNode.isBoolean()) {
-                        resultPayload = (T) Boolean.valueOf(resultNode.asBoolean());
-                    } else if (resultNode.isObject() && resultNode.has("result")) {
-                        resultPayload = (T) Boolean.valueOf(resultNode.get("result").asBoolean());
-                    } else {
-                        resultPayload = (T) Boolean.valueOf(resultNode.asBoolean());
-                    }
-                } else {
-                    resultPayload = BitrixJsonMapper.getMapper().readValue(
-                            BitrixJsonMapper.getMapper().treeAsTokens(resultNode), responseType);
-                }
+                resultPayload = BitrixJsonMapper.getMapper().readValue(
+                        BitrixJsonMapper.getMapper().treeAsTokens(resultNode), responseType);
             } catch (Exception e) {
                 throw new BitrixApiException("DESERIALIZATION_ERROR",
                         "Failed to deserialize Bitrix24 result payload into " + responseType + ": " + e.getMessage(),
@@ -202,11 +192,6 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
     @Override
     public BitrixResponse<BatchResult> batch(BatchRequest request) {
         return callMethod("batch", request, BatchResult.class);
-    }
-
-    private boolean isBooleanType(JavaType javaType) {
-        Class<?> raw = javaType.getRawClass();
-        return raw == Boolean.class || raw == boolean.class;
     }
 
     private JsonNode prepareParamsNode(String method, Object params) {
@@ -284,8 +269,8 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         }
 
         @Override
-        public BitrixResponse<BotUnregisterResult> unregister(BotUnregisterRequest request) {
-            return callMethod("imbot.v2.Bot.unregister", request, BotUnregisterResult.class);
+        public BitrixResponse<BooleanResult> unregister(BotUnregisterRequest request) {
+            return callMethod("imbot.v2.Bot.unregister", request, BooleanResult.class);
         }
     }
 
@@ -296,13 +281,13 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         }
 
         @Override
-        public BitrixResponse<Boolean> update(UpdateMessageRequest request) {
-            return callMethod("imbot.v2.Chat.Message.update", request, Boolean.class);
+        public BitrixResponse<BooleanResult> update(UpdateMessageRequest request) {
+            return callMethod("imbot.v2.Chat.Message.update", request, BooleanResult.class);
         }
 
         @Override
-        public BitrixResponse<Boolean> delete(DeleteMessageRequest request) {
-            return callMethod("imbot.v2.Chat.Message.delete", request, Boolean.class);
+        public BitrixResponse<BooleanResult> delete(DeleteMessageRequest request) {
+            return callMethod("imbot.v2.Chat.Message.delete", request, BooleanResult.class);
         }
 
         @Override
@@ -311,8 +296,8 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         }
 
         @Override
-        public BitrixResponse<Boolean> sendTyping(SendTypingRequest request) {
-            return callMethod("imbot.v2.Chat.InputAction.notify", request, Boolean.class);
+        public BitrixResponse<BooleanResult> sendTyping(SendTypingRequest request) {
+            return callMethod("imbot.v2.Chat.InputAction.notify", request, BooleanResult.class);
         }
     }
 
@@ -323,13 +308,13 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         }
 
         @Override
-        public BitrixResponse<Boolean> unregister(CommandUnregisterRequest request) {
-            return callMethod("imbot.v2.Command.unregister", request, Boolean.class);
+        public BitrixResponse<BooleanResult> unregister(CommandUnregisterRequest request) {
+            return callMethod("imbot.v2.Command.unregister", request, BooleanResult.class);
         }
 
         @Override
-        public BitrixResponse<Boolean> answer(CommandAnswerRequest request) {
-            return callMethod("imbot.v2.Command.answer", request, Boolean.class);
+        public BitrixResponse<BooleanResult> answer(CommandAnswerRequest request) {
+            return callMethod("imbot.v2.Command.answer", request, BooleanResult.class);
         }
     }
 
