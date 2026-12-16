@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.client;
 
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
+import io.github.bitrix24.bots.api.model.common.BooleanResult;
 import io.github.bitrix24.bots.api.model.method.message.*;
 
 /**
@@ -24,26 +25,26 @@ public interface MessageApi {
     /**
      * Updates an existing message via {@code imbot.v2.Chat.Message.update}.
      */
-    BitrixResponse<Boolean> update(UpdateMessageRequest request);
+    BitrixResponse<BooleanResult> update(UpdateMessageRequest request);
 
-    default BitrixResponse<Boolean> update(Long messageId, String newMessage) {
+    default BitrixResponse<BooleanResult> update(Long messageId, String newMessage) {
         return update(UpdateMessageRequest.of(messageId, newMessage));
     }
 
-    default BitrixResponse<Boolean> update(Long messageId, UpdateMessageFields fields) {
+    default BitrixResponse<BooleanResult> update(Long messageId, UpdateMessageFields fields) {
         return update(UpdateMessageRequest.of(messageId, fields));
     }
 
     /**
      * Deletes a message via {@code imbot.v2.Chat.Message.delete}.
      */
-    BitrixResponse<Boolean> delete(DeleteMessageRequest request);
+    BitrixResponse<BooleanResult> delete(DeleteMessageRequest request);
 
-    default BitrixResponse<Boolean> delete(Long messageId) {
+    default BitrixResponse<BooleanResult> delete(Long messageId) {
         return delete(DeleteMessageRequest.of(messageId));
     }
 
-    default BitrixResponse<Boolean> delete(Long messageId, boolean complete) {
+    default BitrixResponse<BooleanResult> delete(Long messageId, boolean complete) {
         return delete(DeleteMessageRequest.of(messageId, complete));
     }
 
@@ -63,21 +64,21 @@ public interface MessageApi {
     /**
      * Sends typing/input action notification via {@code imbot.v2.Chat.InputAction.notify}.
      */
-    BitrixResponse<Boolean> sendTyping(SendTypingRequest request);
+    BitrixResponse<BooleanResult> sendTyping(SendTypingRequest request);
 
-    default BitrixResponse<Boolean> sendTyping(String dialogId) {
+    default BitrixResponse<BooleanResult> sendTyping(String dialogId) {
         return sendTyping(SendTypingRequest.of(dialogId));
     }
 
-    default BitrixResponse<Boolean> sendTyping(String dialogId, int durationSeconds) {
+    default BitrixResponse<BooleanResult> sendTyping(String dialogId, int durationSeconds) {
         return sendTyping(SendTypingRequest.of(dialogId, durationSeconds));
     }
 
-    default BitrixResponse<Boolean> sendTyping(String dialogId, StatusMessageCode statusMessageCode) {
+    default BitrixResponse<BooleanResult> sendTyping(String dialogId, StatusMessageCode statusMessageCode) {
         return sendTyping(SendTypingRequest.of(dialogId, statusMessageCode));
     }
 
-    default BitrixResponse<Boolean> sendTyping(String dialogId, StatusMessageCode statusMessageCode, int durationSeconds) {
+    default BitrixResponse<BooleanResult> sendTyping(String dialogId, StatusMessageCode statusMessageCode, int durationSeconds) {
         return sendTyping(SendTypingRequest.of(dialogId, statusMessageCode, durationSeconds));
     }
 }

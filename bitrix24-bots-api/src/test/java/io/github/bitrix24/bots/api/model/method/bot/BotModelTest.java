@@ -424,18 +424,4 @@ class BotModelTest {
         assertThat(factoryRequest.getBotId()).isEqualTo(456L);
         assertThat(factoryRequest.getBotToken()).isNull();
     }
-
-    @Test
-    @DisplayName("Tests method.bot.BotUnregisterResult deserialization against imbot.v2.Bot.unregister example")
-    void testBotUnregisterResultDeserialization() {
-        String json = """
-                {
-                    "result": true
-                }
-                """;
-
-        BotUnregisterResult result = BitrixJsonMapper.fromJson(json, BotUnregisterResult.class);
-        assertThat(result).isNotNull();
-        assertThat(result.getResult()).isTrue();
-    }
 }

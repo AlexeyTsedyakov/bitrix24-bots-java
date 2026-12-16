@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.client;
 
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
+import io.github.bitrix24.bots.api.model.common.BooleanResult;
 import io.github.bitrix24.bots.api.model.method.command.*;
 
 /**
@@ -24,22 +25,22 @@ public interface CommandApi {
     /**
      * Unregisters/deletes a slash command via {@code imbot.v2.Command.unregister}.
      */
-    BitrixResponse<Boolean> unregister(CommandUnregisterRequest request);
+    BitrixResponse<BooleanResult> unregister(CommandUnregisterRequest request);
 
-    default BitrixResponse<Boolean> unregister(Long commandId) {
+    default BitrixResponse<BooleanResult> unregister(Long commandId) {
         return unregister(CommandUnregisterRequest.of(commandId));
     }
 
     /**
      * Answers a slash command execution via {@code imbot.v2.Command.answer}.
      */
-    BitrixResponse<Boolean> answer(CommandAnswerRequest request);
+    BitrixResponse<BooleanResult> answer(CommandAnswerRequest request);
 
-    default BitrixResponse<Boolean> answer(Long commandId, Long messageId, String dialogId, String message) {
+    default BitrixResponse<BooleanResult> answer(Long commandId, Long messageId, String dialogId, String message) {
         return answer(CommandAnswerRequest.of(commandId, messageId, dialogId, message));
     }
 
-    default BitrixResponse<Boolean> answer(Long commandId, Long messageId, String dialogId, CommandAnswerFields fields) {
+    default BitrixResponse<BooleanResult> answer(Long commandId, Long messageId, String dialogId, CommandAnswerFields fields) {
         return answer(CommandAnswerRequest.builder()
                 .commandId(commandId)
                 .messageId(messageId)

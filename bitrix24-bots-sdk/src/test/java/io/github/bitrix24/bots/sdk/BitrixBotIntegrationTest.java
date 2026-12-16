@@ -8,6 +8,7 @@ import io.github.bitrix24.bots.api.model.method.message.keyboard.Keyboard;
 import io.github.bitrix24.bots.api.model.method.message.keyboard.KeyboardButton;
 import io.github.bitrix24.bots.api.model.method.command.*;
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
+import io.github.bitrix24.bots.api.model.common.BooleanResult;
 import io.github.bitrix24.bots.api.model.common.batch.BatchRequest;
 import io.github.bitrix24.bots.api.model.common.batch.BatchResult;
 import io.github.bitrix24.bots.api.model.method.event.Event;
@@ -248,7 +249,7 @@ class BitrixBotIntegrationTest {
                 @Override public BitrixResponse<BotUpdateResult> update(BotUpdateRequest r) { return null; }
                 @Override public BitrixResponse<BotGetResult> get(BotGetRequest r) { return null; }
                 @Override public BitrixResponse<BotListResult> list(BotListRequest r) { return null; }
-                @Override public BitrixResponse<BotUnregisterResult> unregister(BotUnregisterRequest r) { return null; }
+                @Override public BitrixResponse<BooleanResult> unregister(BotUnregisterRequest r) { return null; }
             };
         }
 
@@ -260,10 +261,10 @@ class BitrixBotIntegrationTest {
                     recordedSentMessages.add(request);
                     return BitrixResponse.ok(SendMessageResult.builder().id(messageIdGen.incrementAndGet()).build());
                 }
-                @Override public BitrixResponse<Boolean> update(UpdateMessageRequest r) { return BitrixResponse.ok(true); }
-                @Override public BitrixResponse<Boolean> delete(DeleteMessageRequest r) { return BitrixResponse.ok(true); }
+                @Override public BitrixResponse<BooleanResult> update(UpdateMessageRequest r) { return BitrixResponse.ok(BooleanResult.of(true)); }
+                @Override public BitrixResponse<BooleanResult> delete(DeleteMessageRequest r) { return BitrixResponse.ok(BooleanResult.of(true)); }
                 @Override public BitrixResponse<ReadMessageResult> read(ReadMessageRequest r) { return null; }
-                @Override public BitrixResponse<Boolean> sendTyping(SendTypingRequest r) { return BitrixResponse.ok(true); }
+                @Override public BitrixResponse<BooleanResult> sendTyping(SendTypingRequest r) { return BitrixResponse.ok(BooleanResult.of(true)); }
             };
         }
 
@@ -276,11 +277,11 @@ class BitrixBotIntegrationTest {
                             .command(Command.builder().id("888").build())
                             .build());
                 }
-                @Override public BitrixResponse<Boolean> unregister(CommandUnregisterRequest r) { return BitrixResponse.ok(true); }
+                @Override public BitrixResponse<BooleanResult> unregister(CommandUnregisterRequest r) { return BitrixResponse.ok(BooleanResult.of(true)); }
                 @Override
-                public BitrixResponse<Boolean> answer(CommandAnswerRequest request) {
+                public BitrixResponse<BooleanResult> answer(CommandAnswerRequest request) {
                     recordedAnswers.add(request);
-                    return BitrixResponse.ok(true);
+                    return BitrixResponse.ok(BooleanResult.of(true));
                 }
             };
         }

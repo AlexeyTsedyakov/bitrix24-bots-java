@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.client;
 
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
+import io.github.bitrix24.bots.api.model.common.BooleanResult;
 import io.github.bitrix24.bots.api.model.method.bot.*;
 
 import java.util.Map;
@@ -57,9 +58,9 @@ public interface BotApi {
     /**
      * Unregisters/deletes a bot via {@code imbot.v2.Bot.unregister}.
      */
-    BitrixResponse<BotUnregisterResult> unregister(BotUnregisterRequest request);
+    BitrixResponse<BooleanResult> unregister(BotUnregisterRequest request);
 
-    default BitrixResponse<BotUnregisterResult> unregister(Long botId) {
+    default BitrixResponse<BooleanResult> unregister(Long botId) {
         return unregister(BotUnregisterRequest.of(botId));
     }
 }
