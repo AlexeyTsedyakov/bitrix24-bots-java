@@ -1,7 +1,6 @@
 package io.github.bitrix24.bots.api.model.common;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.*;
 import io.github.bitrix24.bots.api.exception.BitrixApiException;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,18 +16,15 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
+@JsonAutoDetect(isGetterVisibility = JsonAutoDetect.Visibility.NONE)
 public class BitrixResponse<T> {
 
     /**
      * Payload returned by the REST API method on success.
      */
     private T result;
-
-    /**
-     * Timing metadata of the request execution.
-     */
-    private BitrixTime time;
 
     /**
      * Total number of items (for list / paginated methods).
@@ -41,7 +37,13 @@ public class BitrixResponse<T> {
     private Integer next;
 
     /**
+     * Timing metadata of the request execution.
+     */
+    private BitrixTime time;
+
+    /**
      * Error code if the call failed (e.g., BOT_NOT_FOUND, INVALID_CREDENTIALS).
+     * May be an empty string {@code ""} for certain validation/not-found errors.
      */
     private String error;
 
@@ -52,27 +54,24 @@ public class BitrixResponse<T> {
     private String errorDescription;
 
     /**
-     * Optional additional error information.
-     */
-    @JsonProperty("error_information")
-    private Object errorInformation;
-
-    /**
      * Returns true if the response represents a successful operation.
      *
-     * @return true if error is null or blank
+     * @return true if no error code or error description is present
      */
+    @JsonIgnore
     public boolean isSuccess() {
-        return error == null || error.isBlank();
+        return !isError();
     }
 
     /**
      * Returns true if the response represents an error.
+     * Bitrix24 may return an empty string {@code ""} in {@code error} alongside {@code error_description},
+     * so presence of {@code error} (non-null) or a non-blank {@code error_description} indicates failure.
      *
-     * @return true if error code is present
+     * @return true if error information is present
      */
     public boolean isError() {
-        return !isSuccess();
+        return error != null || (errorDescription != null && !errorDescription.isBlank());
     }
 
     /**
@@ -81,9 +80,10 @@ public class BitrixResponse<T> {
      * @return the result payload
      * @throws BitrixApiException if the response contains an error
      */
+    @JsonIgnore
     public T getResultOrThrow() {
         if (isError()) {
-            throw new BitrixApiException(error, errorDescription, 0, errorInformation, null);
+            throw new BitrixApiException(error, errorDescription);
         }
         return result;
     }
