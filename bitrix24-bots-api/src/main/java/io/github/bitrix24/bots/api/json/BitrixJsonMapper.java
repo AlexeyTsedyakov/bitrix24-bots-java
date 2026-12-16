@@ -93,6 +93,8 @@ public final class BitrixJsonMapper {
                         cfg.setCoercion(CoercionInputShape.EmptyString, CoercionAction.AsNull))
                 .withCoercionConfig(LogicalType.Collection, cfg ->
                         cfg.setCoercion(CoercionInputShape.EmptyString, CoercionAction.AsNull))
+                .withCoercionConfig(LogicalType.Map, cfg ->
+                        cfg.setCoercion(CoercionInputShape.EmptyArray, CoercionAction.AsEmpty))
                 .withCoercionConfig(LogicalType.POJO, cfg ->
                         cfg.setCoercion(CoercionInputShape.EmptyArray, CoercionAction.AsNull));
     }

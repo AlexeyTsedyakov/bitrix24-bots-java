@@ -1,7 +1,9 @@
 package io.github.bitrix24.bots.api.model.common.batch;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.github.bitrix24.bots.api.model.common.BitrixErrorResponse;
 import io.github.bitrix24.bots.api.model.common.BitrixTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,6 +22,7 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 @Jacksonized
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class BatchResult {
 
@@ -28,7 +31,7 @@ public class BatchResult {
 
     @JsonProperty("result_error")
     @Builder.Default
-    private Map<String, Object> resultError = Collections.emptyMap();
+    private Map<String, BitrixErrorResponse> resultError = Collections.emptyMap();
 
     @JsonProperty("result_total")
     @Builder.Default
