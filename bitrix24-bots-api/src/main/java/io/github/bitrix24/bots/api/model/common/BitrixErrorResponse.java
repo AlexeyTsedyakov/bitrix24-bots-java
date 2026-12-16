@@ -29,12 +29,6 @@ public class BitrixErrorResponse {
     private String errorDescription;
 
     /**
-     * Additional error details if provided by the endpoint.
-     */
-    @JsonProperty("error_information")
-    private Object errorInformation;
-
-    /**
      * Exception class or technical detail name if provided.
      */
     @JsonProperty("error_exception")

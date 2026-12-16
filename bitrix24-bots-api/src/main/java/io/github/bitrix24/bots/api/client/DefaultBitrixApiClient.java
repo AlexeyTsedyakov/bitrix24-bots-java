@@ -125,26 +125,25 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         try {
             httpResponse = httpClient.executePost(url, jsonPayload, headers);
         } catch (IOException e) {
-            throw new BitrixApiException("NETWORK_ERROR", "Failed to communicate with Bitrix24 REST API: " + e.getMessage(), 0, null, e);
+            throw new BitrixApiException("NETWORK_ERROR", "Failed to communicate with Bitrix24 REST API: " + e.getMessage(), 0, e);
         }
 
         String responseBody = httpResponse.getBody();
         if (responseBody == null || responseBody.isBlank()) {
-            throw new BitrixApiException("EMPTY_RESPONSE", "Received empty response from Bitrix24", httpResponse.getStatusCode(), null, null);
+            throw new BitrixApiException("EMPTY_RESPONSE", "Received empty response from Bitrix24", httpResponse.getStatusCode());
         }
 
         JsonNode root;
         try {
             root = BitrixJsonMapper.readTree(responseBody);
         } catch (Exception e) {
-            throw new BitrixApiException("JSON_PARSE_ERROR", "Failed to parse Bitrix24 response as JSON: " + responseBody, httpResponse.getStatusCode(), null, e);
+            throw new BitrixApiException("JSON_PARSE_ERROR", "Failed to parse Bitrix24 response as JSON: " + responseBody, httpResponse.getStatusCode(), e);
         }
 
         // TODO: Может стоит сразу прокидывать исключение?
         if (root.has("error")) {
             String error = root.path("error").asString(null);
             String errorDesc = root.path("error_description").asString(null);
-            JsonNode errInfoNode = root.get("error_information");
             BitrixTime time = root.has("time")
                     ? BitrixJsonMapper.convertValue(root.get("time"), BitrixTime.class)
                     : null;
@@ -152,7 +151,6 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
             return BitrixResponse.<T>builder()
                     .error(error)
                     .errorDescription(errorDesc)
-                    .errorInformation(errInfoNode)
                     .time(time)
                     .build();
         }
@@ -160,7 +158,7 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         if (!httpResponse.isSuccessful()) {
             throw new BitrixApiException("HTTP_" + httpResponse.getStatusCode(),
                     "HTTP call failed with code " + httpResponse.getStatusCode() + ": " + responseBody,
-                    httpResponse.getStatusCode(), null, null);
+                    httpResponse.getStatusCode());
         }
 
         JsonNode resultNode = root.get("result");
@@ -183,7 +181,7 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
             } catch (Exception e) {
                 throw new BitrixApiException("DESERIALIZATION_ERROR",
                         "Failed to deserialize Bitrix24 result payload into " + responseType + ": " + e.getMessage(),
-                        httpResponse.getStatusCode(), null, e);
+                        httpResponse.getStatusCode(), e);
             }
         }
 

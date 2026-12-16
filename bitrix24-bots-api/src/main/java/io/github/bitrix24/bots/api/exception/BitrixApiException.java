@@ -12,33 +12,26 @@ public class BitrixApiException extends RuntimeException {
     private final String error;
     private final String errorDescription;
     private final int httpStatusCode;
-    private final Object errorInformation;
 
     public BitrixApiException(String error, String errorDescription) {
-        this(error, errorDescription, 0, null, null);
+        this(error, errorDescription, 0, null);
     }
 
     public BitrixApiException(String error, String errorDescription, int httpStatusCode) {
-        this(error, errorDescription, httpStatusCode, null, null);
+        this(error, errorDescription, httpStatusCode, null);
     }
 
     public BitrixApiException(String error, String errorDescription, int httpStatusCode, Throwable cause) {
-        this(error, errorDescription, httpStatusCode, null, cause);
-    }
-
-    public BitrixApiException(String error, String errorDescription, int httpStatusCode, Object errorInformation, Throwable cause) {
         super(formatMessage(error, errorDescription, httpStatusCode), cause);
         this.error = error;
         this.errorDescription = errorDescription;
         this.httpStatusCode = httpStatusCode;
-        this.errorInformation = errorInformation;
     }
 
     public BitrixApiException(BitrixErrorResponse errorResponse, int httpStatusCode) {
         this(errorResponse != null ? errorResponse.getError() : "UNKNOWN_ERROR",
              errorResponse != null ? errorResponse.getErrorDescription() : null,
              httpStatusCode,
-             errorResponse != null ? errorResponse.getErrorInformation() : null,
              null);
     }
 
@@ -47,7 +40,6 @@ public class BitrixApiException extends RuntimeException {
         this.error = null;
         this.errorDescription = message;
         this.httpStatusCode = 0;
-        this.errorInformation = null;
     }
 
     public BitrixApiException(String message, Throwable cause) {
@@ -55,7 +47,6 @@ public class BitrixApiException extends RuntimeException {
         this.error = null;
         this.errorDescription = message;
         this.httpStatusCode = 0;
-        this.errorInformation = null;
     }
 
     private static String formatMessage(String error, String errorDescription, int httpStatusCode) {

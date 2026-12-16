@@ -418,8 +418,7 @@ class BitrixApiClientTest {
         String errorJson = """
                 {
                     "error": "EMPTY_MESSAGE",
-                    "error_description": "Message is empty",
-                    "error_information": "fields.message is required"
+                    "error_description": "Message is empty"
                 }
                 """;
         server.enqueue(new MockResponse().setResponseCode(400).setBody(errorJson).setHeader("Content-Type", "application/json"));

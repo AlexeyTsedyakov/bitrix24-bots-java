@@ -91,8 +91,7 @@ class BitrixJsonMapperTest {
         String json = """
                 {
                     "error": "BOT_NOT_FOUND",
-                    "error_description": "Bot not found",
-                    "error_information": "Detailed trace"
+                    "error_description": "Bot not found"
                 }
                 """;
 
@@ -100,7 +99,6 @@ class BitrixJsonMapperTest {
         assertThat(error).isNotNull();
         assertThat(error.getError()).isEqualTo("BOT_NOT_FOUND");
         assertThat(error.getErrorDescription()).isEqualTo("Bot not found");
-        assertThat(error.getErrorInformation()).isEqualTo("Detailed trace");
     }
 
     @Data
@@ -184,13 +182,12 @@ class BitrixJsonMapperTest {
     }
 
     @Test
-    @DisplayName("BitrixResponse<T> with error throws BitrixApiException on getResultOrThrow() preserving errorInformation")
+    @DisplayName("BitrixResponse<T> with error throws BitrixApiException on getResultOrThrow()")
     void testBitrixResponseError() {
         String json = """
                 {
                     "error": "AUTH_ERROR",
-                    "error_description": "Wrong authorization token",
-                    "error_information": "Trace info 123"
+                    "error_description": "Wrong authorization token"
                 }
                 """;
 
@@ -199,7 +196,6 @@ class BitrixJsonMapperTest {
         assertThat(response.isError()).isTrue();
         assertThat(response.getError()).isEqualTo("AUTH_ERROR");
         assertThat(response.getErrorDescription()).isEqualTo("Wrong authorization token");
-        assertThat(response.getErrorInformation()).isEqualTo("Trace info 123");
 
         assertThatThrownBy(response::getResultOrThrow)
                 .isInstanceOf(BitrixApiException.class)
@@ -207,7 +203,6 @@ class BitrixJsonMapperTest {
                     BitrixApiException apiEx = (BitrixApiException) ex;
                     assertThat(apiEx.getError()).isEqualTo("AUTH_ERROR");
                     assertThat(apiEx.getErrorDescription()).isEqualTo("Wrong authorization token");
-                    assertThat(apiEx.getErrorInformation()).isEqualTo("Trace info 123");
                     assertThat(apiEx.getMessage()).contains("[AUTH_ERROR] Wrong authorization token");
                 });
     }

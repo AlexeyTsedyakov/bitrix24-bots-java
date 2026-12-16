@@ -40,13 +40,11 @@ class BitrixApiExceptionTest {
         BitrixErrorResponse errorResponse = BitrixErrorResponse.builder()
                 .error("ACCESS_DENIED")
                 .errorDescription("Access denied for user")
-                .errorInformation("Trace details 999")
                 .build();
 
         BitrixApiException ex = new BitrixApiException(errorResponse, 403);
         assertThat(ex.getError()).isEqualTo("ACCESS_DENIED");
         assertThat(ex.getErrorDescription()).isEqualTo("Access denied for user");
-        assertThat(ex.getErrorInformation()).isEqualTo("Trace details 999");
         assertThat(ex.getHttpStatusCode()).isEqualTo(403);
         assertThat(ex.getMessage()).isEqualTo("HTTP 403 - [ACCESS_DENIED] Access denied for user");
 
@@ -54,7 +52,6 @@ class BitrixApiExceptionTest {
         BitrixApiException nullEx = new BitrixApiException(null, 500);
         assertThat(nullEx.getError()).isEqualTo("UNKNOWN_ERROR");
         assertThat(nullEx.getErrorDescription()).isNull();
-        assertThat(nullEx.getErrorInformation()).isNull();
         assertThat(nullEx.getHttpStatusCode()).isEqualTo(500);
         assertThat(nullEx.getMessage()).isEqualTo("HTTP 500 - [UNKNOWN_ERROR]");
     }
