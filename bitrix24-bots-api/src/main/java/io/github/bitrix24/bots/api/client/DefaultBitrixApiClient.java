@@ -287,6 +287,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         public BitrixResponse<ChatAddResult> add(ChatAddRequest request) {
             return callMethod("imbot.v2.Chat.add", request, ChatAddResult.class);
         }
+
+        @Override
+        public BitrixResponse<ChatGetResult> get(ChatGetRequest request) {
+            return callMethod("imbot.v2.Chat.get", request, ChatGetResult.class);
+        }
     }
 
     private class DefaultMessageApi implements MessageApi {

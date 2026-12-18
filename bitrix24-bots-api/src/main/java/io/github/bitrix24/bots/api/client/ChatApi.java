@@ -1,9 +1,7 @@
 package io.github.bitrix24.bots.api.client;
 
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
-import io.github.bitrix24.bots.api.model.method.chat.ChatAddFields;
-import io.github.bitrix24.bots.api.model.method.chat.ChatAddRequest;
-import io.github.bitrix24.bots.api.model.method.chat.ChatAddResult;
+import io.github.bitrix24.bots.api.model.method.chat.*;
 
 import java.util.List;
 
@@ -27,5 +25,14 @@ public interface ChatApi {
 
     default BitrixResponse<ChatAddResult> add(String title, List<Long> userIds) {
         return add(ChatAddRequest.of(title, userIds));
+    }
+
+    /**
+     * Gets chat information via {@code imbot.v2.Chat.get}.
+     */
+    BitrixResponse<ChatGetResult> get(ChatGetRequest request);
+
+    default BitrixResponse<ChatGetResult> get(String dialogId) {
+        return get(ChatGetRequest.of(dialogId));
     }
 }

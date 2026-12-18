@@ -242,6 +242,50 @@ class BitrixApiClientTest {
     }
 
     @Test
+    @DisplayName("Should get chat info via imbot.v2.Chat.get")
+    void testChatGet() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": {
+                        "chat": {
+                            "id": 5,
+                            "dialogId": "chat5",
+                            "name": "Support Chat",
+                            "type": "chat",
+                            "owner": 456,
+                            "role": "owner",
+                            "messageCount": 15,
+                            "userCounter": 3
+                        },
+                        "users": [
+                            {"id": 456, "name": "Support Bot", "bot": true}
+                        ]
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<ChatGetResult> response = client.chat().get("chat5");
+
+        assertThat(response.isSuccess()).isTrue();
+        ChatGetResult result = response.getResultOrThrow();
+        assertThat(result.getChat().getId()).isEqualTo(5L);
+        assertThat(result.getChat().getDialogId()).isEqualTo("chat5");
+        assertThat(result.getChat().getName()).isEqualTo("Support Chat");
+        assertThat(result.getChat().getMessageCount()).isEqualTo(15);
+        assertThat(result.getUsers()).hasSize(1);
+        assertThat(result.getUsers().get(0).getId()).isEqualTo(456L);
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.get");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"my_bot_token\"")
+                .contains("\"dialogId\":\"chat5\"");
+    }
+
+    @Test
     @DisplayName("Should send message with keyboard and attach via imbot.v2.Chat.Message.send")
     void testMessageSend() throws InterruptedException {
         String jsonResponse = """

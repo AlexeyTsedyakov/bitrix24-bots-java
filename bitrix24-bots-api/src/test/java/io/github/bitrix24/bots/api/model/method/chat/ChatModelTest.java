@@ -183,4 +183,94 @@ class ChatModelTest {
         assertThat(result.getUsers().get(0).getId()).isEqualTo(456L);
         assertThat(result.getUsers().get(0).getBot()).isTrue();
     }
+
+    @Test
+    @DisplayName("Tests method.chat.ChatGetRequest serialization, factory method, and botToken masking")
+    void testChatGetRequestSerialization() {
+        ChatGetRequest request = ChatGetRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .dialogId("chat5")
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"")
+                .contains("\"dialogId\":\"chat5\"");
+
+        ChatGetRequest deserialized = BitrixJsonMapper.fromJson(json, ChatGetRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        ChatGetRequest byDialog = ChatGetRequest.of("chat5");
+        assertThat(byDialog.getDialogId()).isEqualTo("chat5");
+        assertThat(byDialog.getBotId()).isNull();
+        assertThat(byDialog.getBotToken()).isNull();
+    }
+
+    @Test
+    @DisplayName("Tests method.chat.ChatGetResult deserialization against imbot.v2.Chat.get example")
+    void testChatGetResultDeserialization() {
+        String json = """
+                {
+                    "chat": {
+                        "id": 5,
+                        "dialogId": "chat5",
+                        "name": "Support Chat",
+                        "description": "",
+                        "type": "chat",
+                        "messageType": "C",
+                        "owner": 456,
+                        "color": "#4ba984",
+                        "avatar": "",
+                        "extranet": false,
+                        "containsCollaber": false,
+                        "role": "owner",
+                        "hasManageCapability": false,
+                        "canHaveThreads": true,
+                        "muteList": [],
+                        "parentChatId": null,
+                        "parentMessageId": null,
+                        "isNew": false,
+                        "textFieldEnabled": true,
+                        "backgroundId": null,
+                        "dateCreate": "2025-01-15T10:00:00+03:00",
+                        "lastMessageId": 789,
+                        "lastId": 789,
+                        "managerList": [456],
+                        "markedId": 0,
+                        "messageCount": 15,
+                        "public": "",
+                        "unreadId": 0,
+                        "userCounter": 3,
+                        "guestCount": 0
+                    },
+                    "users": [
+                        {
+                            "id": 456,
+                            "active": true,
+                            "name": "Support Bot",
+                            "bot": true,
+                            "type": "bot"
+                        }
+                    ]
+                }
+                """;
+
+        ChatGetResult result = BitrixJsonMapper.fromJson(json, ChatGetResult.class);
+        assertThat(result).isNotNull();
+        assertThat(result.getChat()).isNotNull();
+        assertThat(result.getChat().getId()).isEqualTo(5L);
+        assertThat(result.getChat().getDialogId()).isEqualTo("chat5");
+        assertThat(result.getChat().getName()).isEqualTo("Support Chat");
+        assertThat(result.getChat().getLastId()).isEqualTo(789L);
+        assertThat(result.getChat().getMessageCount()).isEqualTo(15);
+        assertThat(result.getChat().getUserCounter()).isEqualTo(3);
+        assertThat(result.getChat().getRole()).isEqualTo("owner");
+        assertThat(result.getUsers()).hasSize(1);
+        assertThat(result.getUsers().get(0).getId()).isEqualTo(456L);
+        assertThat(result.getUsers().get(0).getBot()).isTrue();
+    }
 }
