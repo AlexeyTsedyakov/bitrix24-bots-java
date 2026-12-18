@@ -1,0 +1,186 @@
+package io.github.bitrix24.bots.api.model.method.chat;
+
+import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class ChatModelTest {
+
+    @Test
+    @DisplayName("Tests ChatAddType and ChatColor enum serialization and deserialization")
+    void testChatAddEnumsSerializationAndDeserialization() {
+        assertThat(BitrixJsonMapper.toJson(ChatAddType.CHAT)).isEqualTo("\"chat\"");
+        assertThat(BitrixJsonMapper.toJson(ChatAddType.OPEN)).isEqualTo("\"open\"");
+        assertThat(BitrixJsonMapper.fromJson("\"chat\"", ChatAddType.class)).isEqualTo(ChatAddType.CHAT);
+        assertThat(BitrixJsonMapper.fromJson("\"OPEN\"", ChatAddType.class)).isEqualTo(ChatAddType.OPEN);
+        assertThat(BitrixJsonMapper.fromJson("\"unknown\"", ChatAddType.class)).isNull();
+
+        assertThat(BitrixJsonMapper.toJson(ChatColor.MINT)).isEqualTo("\"mint\"");
+        assertThat(BitrixJsonMapper.toJson(ChatColor.LIGHT_BLUE)).isEqualTo("\"lightBlue\"");
+        assertThat(BitrixJsonMapper.toJson(ChatColor.DARK_BLUE)).isEqualTo("\"darkBlue\"");
+        assertThat(BitrixJsonMapper.fromJson("\"lightBlue\"", ChatColor.class)).isEqualTo(ChatColor.LIGHT_BLUE);
+        assertThat(BitrixJsonMapper.fromJson("\"#4ba984\"", ChatColor.class)).isEqualTo(ChatColor.MINT);
+        assertThat(BitrixJsonMapper.fromJson("\"unknown\"", ChatColor.class)).isNull();
+    }
+
+    @Test
+    @DisplayName("Tests method.chat.ChatAddFields and ChatAddRequest serialization, factory methods, and botToken masking")
+    void testChatAddFieldsAndRequestSerialization() {
+        ChatAddFields fields = ChatAddFields.builder()
+                .type(ChatAddType.OPEN)
+                .title("Support Chat")
+                .description("Customer support group")
+                .color(ChatColor.LIGHT_BLUE)
+                .avatar("base64-image-data")
+                .userIds(List.of(1L, 2L))
+                .ownerId(1L)
+                .build();
+
+        ChatAddRequest request = ChatAddRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .fields(fields)
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"")
+                .contains("\"type\":\"open\"")
+                .contains("\"title\":\"Support Chat\"")
+                .contains("\"description\":\"Customer support group\"")
+                .contains("\"color\":\"lightBlue\"")
+                .contains("\"avatar\":\"base64-image-data\"")
+                .contains("\"userIds\":[1,2]")
+                .contains("\"ownerId\":1");
+
+        ChatAddRequest deserialized = BitrixJsonMapper.fromJson(json, ChatAddRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        ChatAddRequest byTitle = ChatAddRequest.of("Quick Chat");
+        assertThat(byTitle.getFields().getTitle()).isEqualTo("Quick Chat");
+        assertThat(byTitle.getFields().getUserIds()).isNull();
+
+        ChatAddRequest byTitleAndUsers = ChatAddRequest.of("Team Chat", List.of(10L, 20L));
+        assertThat(byTitleAndUsers.getFields().getTitle()).isEqualTo("Team Chat");
+        assertThat(byTitleAndUsers.getFields().getUserIds()).containsExactly(10L, 20L);
+    }
+
+    @Test
+    @DisplayName("Tests method.chat.ChatAddResult deserialization against imbot.v2.Chat.add example")
+    void testChatAddResultDeserialization() {
+        String json = """
+                {
+                    "chat": {
+                        "id": 5,
+                        "dialogId": "chat5",
+                        "name": "Support Chat",
+                        "description": "",
+                        "type": "chat",
+                        "messageType": "C",
+                        "owner": 456,
+                        "color": "#4ba984",
+                        "avatar": "",
+                        "extranet": false,
+                        "containsCollaber": false,
+                        "entityType": "",
+                        "entityId": "",
+                        "entityData1": "",
+                        "entityData2": "",
+                        "entityData3": "",
+                        "entityLink": {
+                            "type": "",
+                            "url": "",
+                            "id": ""
+                        },
+                        "diskFolderId": null,
+                        "role": "owner",
+                        "permissions": {
+                            "manageUsersAdd": "member",
+                            "manageUsersDelete": "manager",
+                            "manageUi": "member",
+                            "manageSettings": "owner",
+                            "manageMessages": "member",
+                            "manageMessagesAutoDelete": "manager",
+                            "manageGuestInvites": "manager",
+                            "manageDelete": "member",
+                            "canPost": "member"
+                        },
+                        "hasManageCapability": false,
+                        "canHaveThreads": true,
+                        "muteList": [],
+                        "parentChatId": null,
+                        "parentMessageId": null,
+                        "isNew": false,
+                        "textFieldEnabled": true,
+                        "backgroundId": null,
+                        "dateCreate": "2025-01-15T10:00:00+03:00",
+                        "lastMessageId": 789,
+                        "lastMessageViews": {
+                            "messageId": 789,
+                            "firstViewers": [],
+                            "countOfViewers": 0
+                        },
+                        "lastId": 0,
+                        "managerList": [456],
+                        "markedId": 0,
+                        "messageCount": 1,
+                        "public": "",
+                        "unreadId": 0,
+                        "userCounter": 3,
+                        "guestCount": 0
+                    },
+                    "users": [
+                        {
+                            "id": 456,
+                            "active": true,
+                            "name": "Support Bot",
+                            "firstName": "Support Bot",
+                            "lastName": "",
+                            "workPosition": "",
+                            "color": "#4ba984",
+                            "avatar": "",
+                            "gender": "M",
+                            "birthday": "",
+                            "extranet": false,
+                            "bot": true,
+                            "connector": false,
+                            "externalAuthId": "bot",
+                            "status": "online",
+                            "idle": false,
+                            "lastActivityDate": false,
+                            "mobileLastDate": false,
+                            "desktopLastDate": false,
+                            "absent": false,
+                            "departments": [],
+                            "phones": false,
+                            "type": "bot",
+                            "website": "",
+                            "email": ""
+                        }
+                    ],
+                    "recentConfig": {},
+                    "callInfo": null
+                }
+                """;
+
+        ChatAddResult result = BitrixJsonMapper.fromJson(json, ChatAddResult.class);
+        assertThat(result).isNotNull();
+        assertThat(result.getChat()).isNotNull();
+        assertThat(result.getChat().getId()).isEqualTo(5L);
+        assertThat(result.getChat().getDialogId()).isEqualTo("chat5");
+        assertThat(result.getChat().getName()).isEqualTo("Support Chat");
+        assertThat(result.getChat().getOwner()).isEqualTo(456L);
+        assertThat(result.getChat().getRole()).isEqualTo("owner");
+        assertThat(result.getChat().getUserCounter()).isEqualTo(3);
+        assertThat(result.getUsers()).hasSize(1);
+        assertThat(result.getUsers().get(0).getId()).isEqualTo(456L);
+        assertThat(result.getUsers().get(0).getBot()).isTrue();
+    }
+}

@@ -3,6 +3,7 @@ package io.github.bitrix24.bots.api.client;
 import io.github.bitrix24.bots.api.exception.BitrixApiException;
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
 import io.github.bitrix24.bots.api.model.method.bot.*;
+import io.github.bitrix24.bots.api.model.method.chat.*;
 import io.github.bitrix24.bots.api.model.method.command.CommandAnswerRequest;
 import io.github.bitrix24.bots.api.model.method.command.CommandRegisterRequest;
 import io.github.bitrix24.bots.api.model.method.command.CommandRegisterResult;
@@ -40,6 +41,7 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
     private final BitrixHttpClient httpClient;
 
     private final BotApi botApi;
+    private final ChatApi chatApi;
     private final MessageApi messageApi;
     private final CommandApi commandApi;
     private final EventApi eventApi;
@@ -54,6 +56,7 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         this.httpClient = Objects.requireNonNull(httpClient, "httpClient cannot be null");
 
         this.botApi = new DefaultBotApi();
+        this.chatApi = new DefaultChatApi();
         this.messageApi = new DefaultMessageApi();
         this.commandApi = new DefaultCommandApi();
         this.eventApi = new DefaultEventApi();
@@ -73,6 +76,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
     @Override
     public BotApi bot() {
         return botApi;
+    }
+
+    @Override
+    public ChatApi chat() {
+        return chatApi;
     }
 
     @Override
@@ -271,6 +279,13 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         @Override
         public BitrixResponse<BooleanResult> unregister(BotUnregisterRequest request) {
             return callMethod("imbot.v2.Bot.unregister", request, BooleanResult.class);
+        }
+    }
+
+    private class DefaultChatApi implements ChatApi {
+        @Override
+        public BitrixResponse<ChatAddResult> add(ChatAddRequest request) {
+            return callMethod("imbot.v2.Chat.add", request, ChatAddResult.class);
         }
     }
 

@@ -254,6 +254,9 @@ class BitrixBotIntegrationTest {
         }
 
         @Override
+        public ChatApi chat() { return null; }
+
+        @Override
         public MessageApi message() {
             return new MessageApi() {
                 @Override

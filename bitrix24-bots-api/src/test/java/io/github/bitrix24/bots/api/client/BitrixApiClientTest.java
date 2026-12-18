@@ -5,6 +5,7 @@ import io.github.bitrix24.bots.api.model.common.BitrixResponse;
 import io.github.bitrix24.bots.api.model.common.BooleanResult;
 import io.github.bitrix24.bots.api.model.common.batch.BatchResult;
 import io.github.bitrix24.bots.api.model.method.bot.*;
+import io.github.bitrix24.bots.api.model.method.chat.*;
 import io.github.bitrix24.bots.api.model.method.command.CommandRegisterResult;
 import io.github.bitrix24.bots.api.model.method.event.EventGetResult;
 import io.github.bitrix24.bots.api.model.method.event.EventType;
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -186,6 +188,57 @@ class BitrixApiClientTest {
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Bot.unregister");
         assertThat(req.getBody().readUtf8()).contains("\"botId\":456");
+    }
+
+    @Test
+    @DisplayName("Should create group chat via imbot.v2.Chat.add")
+    void testChatAdd() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": {
+                        "chat": {
+                            "id": 5,
+                            "dialogId": "chat5",
+                            "name": "Support Chat",
+                            "type": "chat",
+                            "owner": 456,
+                            "color": "#4ba984",
+                            "role": "owner",
+                            "userCounter": 3
+                        },
+                        "users": [
+                            {"id": 456, "name": "Support Bot", "bot": true}
+                        ]
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        ChatAddFields fields = ChatAddFields.builder()
+                .title("Support Chat")
+                .color(ChatColor.MINT)
+                .userIds(List.of(1L, 2L))
+                .build();
+
+        BitrixResponse<ChatAddResult> response = client.chat().add(fields);
+
+        assertThat(response.isSuccess()).isTrue();
+        ChatAddResult result = response.getResultOrThrow();
+        assertThat(result.getChat().getId()).isEqualTo(5L);
+        assertThat(result.getChat().getDialogId()).isEqualTo("chat5");
+        assertThat(result.getChat().getName()).isEqualTo("Support Chat");
+        assertThat(result.getUsers()).hasSize(1);
+        assertThat(result.getUsers().get(0).getId()).isEqualTo(456L);
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.add");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"my_bot_token\"")
+                .contains("\"title\":\"Support Chat\"")
+                .contains("\"color\":\"mint\"")
+                .contains("\"userIds\":[1,2]");
     }
 
     @Test

@@ -313,6 +313,11 @@ class PollingBotRunnerTest {
         }
 
         @Override
+        public ChatApi chat() {
+            return null;
+        }
+
+        @Override
         public MessageApi message() {
             return null;
         }
