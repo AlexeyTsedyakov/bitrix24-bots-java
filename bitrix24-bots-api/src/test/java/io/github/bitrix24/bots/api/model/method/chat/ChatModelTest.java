@@ -489,4 +489,39 @@ class ChatModelTest {
         assertThat(byFactory.getBotId()).isNull();
         assertThat(byFactory.getBotToken()).isNull();
     }
+
+    @Test
+    @DisplayName("Tests method.chat.ChatManagerAddRequest serialization, factory methods, and botToken masking")
+    void testChatManagerAddRequestSerialization() {
+        ChatManagerAddRequest request = ChatManagerAddRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .dialogId("chat5")
+                .userIds(List.of(4L, 5L))
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"")
+                .contains("\"dialogId\":\"chat5\"")
+                .contains("\"userIds\":[4,5]");
+
+        ChatManagerAddRequest deserialized = BitrixJsonMapper.fromJson(json, ChatManagerAddRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        ChatManagerAddRequest byList = ChatManagerAddRequest.of("chat5", List.of(4L, 5L));
+        assertThat(byList.getDialogId()).isEqualTo("chat5");
+        assertThat(byList.getUserIds()).containsExactly(4L, 5L);
+        assertThat(byList.getBotId()).isNull();
+        assertThat(byList.getBotToken()).isNull();
+
+        ChatManagerAddRequest byVarargs = ChatManagerAddRequest.of("chat5", 4L, 5L);
+        assertThat(byVarargs.getDialogId()).isEqualTo("chat5");
+        assertThat(byVarargs.getUserIds()).containsExactly(4L, 5L);
+        assertThat(byVarargs.getBotId()).isNull();
+        assertThat(byVarargs.getBotToken()).isNull();
+    }
 }

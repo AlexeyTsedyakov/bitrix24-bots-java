@@ -506,6 +506,42 @@ class BitrixApiClientTest {
     }
 
     @Test
+    @DisplayName("Should add chat managers via imbot.v2.Chat.Manager.add")
+    void testChatManagerAdd() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": {
+                        "result": true
+                    },
+                    "time": {
+                        "start": 1728626400.123,
+                        "finish": 1728626400.234,
+                        "duration": 0.111,
+                        "processing": 0.045,
+                        "date_start": "2024-10-11T10:00:00+03:00",
+                        "date_finish": "2024-10-11T10:00:00+03:00"
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<BooleanResult> response = client.chat().addManagers("chat5", 4L, 5L);
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getTime()).isNotNull();
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.Manager.add");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"my_bot_token\"")
+                .contains("\"dialogId\":\"chat5\"")
+                .contains("\"userIds\":[4,5]");
+    }
+
+    @Test
     @DisplayName("Should send message with keyboard and attach via imbot.v2.Chat.Message.send")
     void testMessageSend() throws InterruptedException {
         String jsonResponse = """
