@@ -98,4 +98,13 @@ public interface ChatApi {
     default BitrixResponse<List<User>> listUsers(String dialogId, ChatUserListOrder order, Integer limit) {
         return listUsers(ChatUserListRequest.of(dialogId, order, limit));
     }
+
+    /**
+     * Removes a user from a group chat via {@code imbot.v2.Chat.User.delete}.
+     */
+    BitrixResponse<BooleanResult> deleteUser(ChatUserDeleteRequest request);
+
+    default BitrixResponse<BooleanResult> deleteUser(String dialogId, Long userId) {
+        return deleteUser(ChatUserDeleteRequest.of(dialogId, userId));
+    }
 }

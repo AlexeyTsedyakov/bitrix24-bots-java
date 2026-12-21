@@ -319,6 +319,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         public BitrixResponse<List<User>> listUsers(ChatUserListRequest request) {
             return callMethod("imbot.v2.Chat.User.list", request, new TypeReference<List<User>>() {});
         }
+
+        @Override
+        public BitrixResponse<BooleanResult> deleteUser(ChatUserDeleteRequest request) {
+            return callMethod("imbot.v2.Chat.User.delete", request, BooleanResult.class);
+        }
     }
 
     private class DefaultMessageApi implements MessageApi {
