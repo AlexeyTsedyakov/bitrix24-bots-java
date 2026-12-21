@@ -346,4 +346,30 @@ class ChatModelTest {
         assertThat(byFactory.getBotId()).isNull();
         assertThat(byFactory.getBotToken()).isNull();
     }
+
+    @Test
+    @DisplayName("Tests method.chat.ChatLeaveRequest serialization, factory method, and botToken masking")
+    void testChatLeaveRequestSerialization() {
+        ChatLeaveRequest request = ChatLeaveRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .dialogId("chat5")
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"")
+                .contains("\"dialogId\":\"chat5\"");
+
+        ChatLeaveRequest deserialized = BitrixJsonMapper.fromJson(json, ChatLeaveRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        ChatLeaveRequest byDialog = ChatLeaveRequest.of("chat5");
+        assertThat(byDialog.getDialogId()).isEqualTo("chat5");
+        assertThat(byDialog.getBotId()).isNull();
+        assertThat(byDialog.getBotToken()).isNull();
+    }
 }

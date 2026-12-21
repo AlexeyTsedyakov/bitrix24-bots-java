@@ -58,4 +58,13 @@ public interface ChatApi {
     default BitrixResponse<BooleanResult> setOwner(String dialogId, Long userId) {
         return setOwner(ChatSetOwnerRequest.of(dialogId, userId));
     }
+
+    /**
+     * Removes the bot from a group chat via {@code imbot.v2.Chat.leave}.
+     */
+    BitrixResponse<BooleanResult> leave(ChatLeaveRequest request);
+
+    default BitrixResponse<BooleanResult> leave(String dialogId) {
+        return leave(ChatLeaveRequest.of(dialogId));
+    }
 }
