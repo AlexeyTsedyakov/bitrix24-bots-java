@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.client;
 
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
+import io.github.bitrix24.bots.api.model.common.BooleanResult;
 import io.github.bitrix24.bots.api.model.method.chat.*;
 
 import java.util.List;
@@ -34,5 +35,18 @@ public interface ChatApi {
 
     default BitrixResponse<ChatGetResult> get(String dialogId) {
         return get(ChatGetRequest.of(dialogId));
+    }
+
+    /**
+     * Updates group chat properties via {@code imbot.v2.Chat.update}.
+     */
+    BitrixResponse<BooleanResult> update(ChatUpdateRequest request);
+
+    default BitrixResponse<BooleanResult> update(String dialogId, ChatUpdateFields fields) {
+        return update(ChatUpdateRequest.of(dialogId, fields));
+    }
+
+    default BitrixResponse<BooleanResult> update(String dialogId, String title) {
+        return update(ChatUpdateRequest.of(dialogId, title));
     }
 }

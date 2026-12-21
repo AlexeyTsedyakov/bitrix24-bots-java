@@ -273,4 +273,48 @@ class ChatModelTest {
         assertThat(result.getUsers().get(0).getId()).isEqualTo(456L);
         assertThat(result.getUsers().get(0).getBot()).isTrue();
     }
+
+    @Test
+    @DisplayName("Tests method.chat.ChatUpdateFields and ChatUpdateRequest serialization, factory methods, and botToken masking")
+    void testChatUpdateFieldsAndRequestSerialization() {
+        ChatUpdateFields fields = ChatUpdateFields.builder()
+                .title("New Title")
+                .description("Updated description")
+                .color(ChatColor.AZURE)
+                .avatar("base64-avatar-data")
+                .build();
+
+        ChatUpdateRequest request = ChatUpdateRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .dialogId("chat5")
+                .fields(fields)
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"")
+                .contains("\"dialogId\":\"chat5\"")
+                .contains("\"title\":\"New Title\"")
+                .contains("\"description\":\"Updated description\"")
+                .contains("\"color\":\"azure\"")
+                .contains("\"avatar\":\"base64-avatar-data\"");
+
+        ChatUpdateRequest deserialized = BitrixJsonMapper.fromJson(json, ChatUpdateRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        ChatUpdateRequest byFields = ChatUpdateRequest.of("chat5", fields);
+        assertThat(byFields.getDialogId()).isEqualTo("chat5");
+        assertThat(byFields.getFields()).isEqualTo(fields);
+        assertThat(byFields.getBotId()).isNull();
+        assertThat(byFields.getBotToken()).isNull();
+
+        ChatUpdateRequest byTitle = ChatUpdateRequest.of("chat5", "Renamed Chat");
+        assertThat(byTitle.getDialogId()).isEqualTo("chat5");
+        assertThat(byTitle.getFields().getTitle()).isEqualTo("Renamed Chat");
+        assertThat(byTitle.getFields().getDescription()).isNull();
+    }
 }
