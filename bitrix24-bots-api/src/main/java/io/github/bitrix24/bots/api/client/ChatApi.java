@@ -49,4 +49,13 @@ public interface ChatApi {
     default BitrixResponse<BooleanResult> update(String dialogId, String title) {
         return update(ChatUpdateRequest.of(dialogId, title));
     }
+
+    /**
+     * Transfers group chat ownership to another user via {@code imbot.v2.Chat.setOwner}.
+     */
+    BitrixResponse<BooleanResult> setOwner(ChatSetOwnerRequest request);
+
+    default BitrixResponse<BooleanResult> setOwner(String dialogId, Long userId) {
+        return setOwner(ChatSetOwnerRequest.of(dialogId, userId));
+    }
 }

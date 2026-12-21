@@ -297,6 +297,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         public BitrixResponse<BooleanResult> update(ChatUpdateRequest request) {
             return callMethod("imbot.v2.Chat.update", request, BooleanResult.class);
         }
+
+        @Override
+        public BitrixResponse<BooleanResult> setOwner(ChatSetOwnerRequest request) {
+            return callMethod("imbot.v2.Chat.setOwner", request, BooleanResult.class);
+        }
     }
 
     private class DefaultMessageApi implements MessageApi {

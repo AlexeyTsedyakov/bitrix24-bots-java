@@ -312,6 +312,26 @@ class BitrixApiClientTest {
     }
 
     @Test
+    @DisplayName("Should transfer chat ownership via imbot.v2.Chat.setOwner")
+    void testChatSetOwner() throws InterruptedException {
+        server.enqueue(new MockResponse().setBody("{\"result\": {\"result\": true}}").setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<BooleanResult> response = client.chat().setOwner("chat5", 1L);
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getResultOrThrow().getResult()).isTrue();
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.setOwner");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"my_bot_token\"")
+                .contains("\"dialogId\":\"chat5\"")
+                .contains("\"userId\":1");
+    }
+
+    @Test
     @DisplayName("Should send message with keyboard and attach via imbot.v2.Chat.Message.send")
     void testMessageSend() throws InterruptedException {
         String jsonResponse = """

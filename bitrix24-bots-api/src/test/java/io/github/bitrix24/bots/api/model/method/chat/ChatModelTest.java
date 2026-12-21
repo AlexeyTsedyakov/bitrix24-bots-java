@@ -317,4 +317,33 @@ class ChatModelTest {
         assertThat(byTitle.getFields().getTitle()).isEqualTo("Renamed Chat");
         assertThat(byTitle.getFields().getDescription()).isNull();
     }
+
+    @Test
+    @DisplayName("Tests method.chat.ChatSetOwnerRequest serialization, factory method, and botToken masking")
+    void testChatSetOwnerRequestSerialization() {
+        ChatSetOwnerRequest request = ChatSetOwnerRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .dialogId("chat5")
+                .userId(1L)
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"")
+                .contains("\"dialogId\":\"chat5\"")
+                .contains("\"userId\":1");
+
+        ChatSetOwnerRequest deserialized = BitrixJsonMapper.fromJson(json, ChatSetOwnerRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        ChatSetOwnerRequest byFactory = ChatSetOwnerRequest.of("chat5", 1L);
+        assertThat(byFactory.getDialogId()).isEqualTo("chat5");
+        assertThat(byFactory.getUserId()).isEqualTo(1L);
+        assertThat(byFactory.getBotId()).isNull();
+        assertThat(byFactory.getBotToken()).isNull();
+    }
 }
