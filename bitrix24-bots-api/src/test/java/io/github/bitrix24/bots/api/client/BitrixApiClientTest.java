@@ -3,6 +3,7 @@ package io.github.bitrix24.bots.api.client;
 import io.github.bitrix24.bots.api.exception.BitrixApiException;
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
 import io.github.bitrix24.bots.api.model.common.BooleanResult;
+import io.github.bitrix24.bots.api.model.common.SortOrder;
 import io.github.bitrix24.bots.api.model.common.batch.BatchResult;
 import io.github.bitrix24.bots.api.model.method.bot.*;
 import io.github.bitrix24.bots.api.model.method.chat.*;
@@ -15,6 +16,7 @@ import io.github.bitrix24.bots.api.model.method.message.*;
 import io.github.bitrix24.bots.api.model.method.message.attach.Attach;
 import io.github.bitrix24.bots.api.model.method.message.keyboard.Keyboard;
 import io.github.bitrix24.bots.api.model.method.message.keyboard.KeyboardButton;
+import io.github.bitrix24.bots.api.model.object.User;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
@@ -368,6 +370,103 @@ class BitrixApiClientTest {
                 .contains("\"botToken\":\"my_bot_token\"")
                 .contains("\"dialogId\":\"chat5\"")
                 .contains("\"userIds\":[1,2,3]");
+    }
+
+    @Test
+    @DisplayName("Should list chat participants via imbot.v2.Chat.User.list")
+    void testChatUserList() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": [
+                        {
+                            "id": 1,
+                            "active": true,
+                            "name": "John Smith",
+                            "firstName": "John",
+                            "lastName": "Smith",
+                            "workPosition": "Developer",
+                            "color": "#ab7761",
+                            "avatar": "",
+                            "gender": "M",
+                            "birthday": "15-03",
+                            "extranet": false,
+                            "bot": false,
+                            "connector": false,
+                            "externalAuthId": "default",
+                            "status": "online",
+                            "idle": false,
+                            "lastActivityDate": "2025-01-15T14:25:00+03:00",
+                            "mobileLastDate": false,
+                            "desktopLastDate": "2025-01-15T14:25:00+03:00",
+                            "absent": false,
+                            "departments": [7],
+                            "phones": false,
+                            "type": "user",
+                            "website": "",
+                            "email": ""
+                        },
+                        {
+                            "id": 2,
+                            "active": true,
+                            "name": "Anna Davis",
+                            "firstName": "Anna",
+                            "lastName": "Davis",
+                            "workPosition": "Manager",
+                            "color": "#5b7e91",
+                            "avatar": "",
+                            "gender": "F",
+                            "birthday": "22-08",
+                            "extranet": false,
+                            "bot": false,
+                            "connector": false,
+                            "externalAuthId": "default",
+                            "status": "online",
+                            "idle": false,
+                            "lastActivityDate": "2025-01-15T14:20:00+03:00",
+                            "mobileLastDate": false,
+                            "desktopLastDate": "2025-01-15T14:20:00+03:00",
+                            "absent": false,
+                            "departments": [12],
+                            "phones": false,
+                            "type": "user",
+                            "website": "",
+                            "email": ""
+                        }
+                    ],
+                    "time": {
+                        "start": 1728626400.123,
+                        "finish": 1728626400.234,
+                        "duration": 0.111,
+                        "processing": 0.045,
+                        "date_start": "2024-10-11T10:00:00+03:00",
+                        "date_finish": "2024-10-11T10:00:00+03:00"
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<List<User>> response = client.chat().listUsers("chat5", ChatUserListOrder.byId(SortOrder.ASC), 50);
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getTime()).isNotNull();
+        List<User> users = response.getResultOrThrow();
+        assertThat(users).hasSize(2);
+        assertThat(users.get(0).getId()).isEqualTo(1L);
+        assertThat(users.get(0).getName()).isEqualTo("John Smith");
+        assertThat(users.get(0).getMobileLastDate()).isNull();
+        assertThat(users.get(0).getDepartments()).containsExactly(7L);
+        assertThat(users.get(1).getId()).isEqualTo(2L);
+        assertThat(users.get(1).getName()).isEqualTo("Anna Davis");
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.User.list");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"my_bot_token\"")
+                .contains("\"dialogId\":\"chat5\"")
+                .contains("\"order\":{\"id\":\"ASC\"}")
+                .contains("\"limit\":50");
     }
 
     @Test

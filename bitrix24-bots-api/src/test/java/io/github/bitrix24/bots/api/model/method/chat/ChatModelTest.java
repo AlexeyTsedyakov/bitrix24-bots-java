@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.method.chat;
 
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
+import io.github.bitrix24.bots.api.model.common.SortOrder;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -404,5 +405,59 @@ class ChatModelTest {
         ChatUserAddRequest byVarargs = ChatUserAddRequest.of("chat5", 10L, 20L);
         assertThat(byVarargs.getDialogId()).isEqualTo("chat5");
         assertThat(byVarargs.getUserIds()).containsExactly(10L, 20L);
+    }
+
+    @Test
+    @DisplayName("Tests method.chat.ChatUserListOrder and ChatUserListRequest serialization, factory methods, and botToken masking")
+    void testChatUserListOrderAndRequestSerialization() {
+        assertThat(BitrixJsonMapper.toJson(ChatUserListOrder.byId(SortOrder.ASC)))
+                .isEqualTo("{\"id\":\"ASC\"}");
+        assertThat(BitrixJsonMapper.toJson(ChatUserListOrder.byLastSendMessageId(SortOrder.DESC)))
+                .isEqualTo("{\"lastSendMessageId\":\"DESC\"}");
+        assertThat(BitrixJsonMapper.toJson(ChatUserListOrder.byUserId(SortOrder.ASC)))
+                .isEqualTo("{\"userId\":\"ASC\"}");
+
+        ChatUserListOrder order = ChatUserListOrder.byId(SortOrder.ASC);
+        ChatUserListRequest request = ChatUserListRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .dialogId("chat5")
+                .order(order)
+                .limit(50)
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"")
+                .contains("\"dialogId\":\"chat5\"")
+                .contains("\"order\":{\"id\":\"ASC\"}")
+                .contains("\"limit\":50");
+
+        ChatUserListRequest deserialized = BitrixJsonMapper.fromJson(json, ChatUserListRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        ChatUserListRequest byDialog = ChatUserListRequest.of("chat5");
+        assertThat(byDialog.getDialogId()).isEqualTo("chat5");
+        assertThat(byDialog.getOrder()).isNull();
+        assertThat(byDialog.getLimit()).isNull();
+        assertThat(byDialog.getBotId()).isNull();
+        assertThat(byDialog.getBotToken()).isNull();
+
+        ChatUserListRequest byLimit = ChatUserListRequest.of("chat5", 25);
+        assertThat(byLimit.getDialogId()).isEqualTo("chat5");
+        assertThat(byLimit.getOrder()).isNull();
+        assertThat(byLimit.getLimit()).isEqualTo(25);
+        assertThat(byLimit.getBotId()).isNull();
+        assertThat(byLimit.getBotToken()).isNull();
+
+        ChatUserListRequest byOrderAndLimit = ChatUserListRequest.of("chat5", order, 100);
+        assertThat(byOrderAndLimit.getDialogId()).isEqualTo("chat5");
+        assertThat(byOrderAndLimit.getOrder()).isEqualTo(order);
+        assertThat(byOrderAndLimit.getLimit()).isEqualTo(100);
+        assertThat(byOrderAndLimit.getBotId()).isNull();
+        assertThat(byOrderAndLimit.getBotToken()).isNull();
     }
 }

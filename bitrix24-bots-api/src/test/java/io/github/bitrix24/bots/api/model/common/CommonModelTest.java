@@ -449,4 +449,15 @@ class CommonModelTest {
         assertThat(serialized).isEqualTo("{\"result\":true}");
         assertThat(BitrixJsonMapper.fromJson(serialized, BooleanResult.class)).isEqualTo(created);
     }
+
+    @Test
+    @DisplayName("Tests common.SortOrder serialization and case-insensitive deserialization")
+    void testSortOrderSerializationAndDeserialization() {
+        assertThat(BitrixJsonMapper.toJson(SortOrder.ASC)).isEqualTo("\"ASC\"");
+        assertThat(BitrixJsonMapper.toJson(SortOrder.DESC)).isEqualTo("\"DESC\"");
+        assertThat(BitrixJsonMapper.fromJson("\"asc\"", SortOrder.class)).isEqualTo(SortOrder.ASC);
+        assertThat(BitrixJsonMapper.fromJson("\"DESC\"", SortOrder.class)).isEqualTo(SortOrder.DESC);
+        assertThat(BitrixJsonMapper.fromJson("\"  \"", SortOrder.class)).isNull();
+        assertThat(BitrixJsonMapper.fromJson("\"unknown\"", SortOrder.class)).isNull();
+    }
 }

@@ -3,6 +3,7 @@ package io.github.bitrix24.bots.api.client;
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
 import io.github.bitrix24.bots.api.model.common.BooleanResult;
 import io.github.bitrix24.bots.api.model.method.chat.*;
+import io.github.bitrix24.bots.api.model.object.User;
 
 import java.util.List;
 
@@ -79,5 +80,22 @@ public interface ChatApi {
 
     default BitrixResponse<BooleanResult> addUsers(String dialogId, Long... userIds) {
         return addUsers(ChatUserAddRequest.of(dialogId, userIds));
+    }
+
+    /**
+     * Lists chat participants via {@code imbot.v2.Chat.User.list}.
+     */
+    BitrixResponse<List<User>> listUsers(ChatUserListRequest request);
+
+    default BitrixResponse<List<User>> listUsers(String dialogId) {
+        return listUsers(ChatUserListRequest.of(dialogId));
+    }
+
+    default BitrixResponse<List<User>> listUsers(String dialogId, Integer limit) {
+        return listUsers(ChatUserListRequest.of(dialogId, limit));
+    }
+
+    default BitrixResponse<List<User>> listUsers(String dialogId, ChatUserListOrder order, Integer limit) {
+        return listUsers(ChatUserListRequest.of(dialogId, order, limit));
     }
 }

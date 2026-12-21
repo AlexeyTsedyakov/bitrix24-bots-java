@@ -20,6 +20,7 @@ import io.github.bitrix24.bots.api.model.method.file.FileDownloadResult;
 import io.github.bitrix24.bots.api.model.method.file.FileUploadRequest;
 import io.github.bitrix24.bots.api.model.method.file.FileUploadResult;
 import io.github.bitrix24.bots.api.model.method.message.*;
+import io.github.bitrix24.bots.api.model.object.User;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JavaType;
@@ -28,6 +29,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -311,6 +313,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         @Override
         public BitrixResponse<BooleanResult> addUsers(ChatUserAddRequest request) {
             return callMethod("imbot.v2.Chat.User.add", request, BooleanResult.class);
+        }
+
+        @Override
+        public BitrixResponse<List<User>> listUsers(ChatUserListRequest request) {
+            return callMethod("imbot.v2.Chat.User.list", request, new TypeReference<List<User>>() {});
         }
     }
 
