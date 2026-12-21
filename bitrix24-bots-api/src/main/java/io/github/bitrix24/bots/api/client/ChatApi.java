@@ -120,4 +120,17 @@ public interface ChatApi {
     default BitrixResponse<BooleanResult> addManagers(String dialogId, Long... userIds) {
         return addManagers(ChatManagerAddRequest.of(dialogId, userIds));
     }
+
+    /**
+     * Removes users from the chat manager list via {@code imbot.v2.Chat.Manager.delete}.
+     */
+    BitrixResponse<BooleanResult> deleteManagers(ChatManagerDeleteRequest request);
+
+    default BitrixResponse<BooleanResult> deleteManagers(String dialogId, List<Long> userIds) {
+        return deleteManagers(ChatManagerDeleteRequest.of(dialogId, userIds));
+    }
+
+    default BitrixResponse<BooleanResult> deleteManagers(String dialogId, Long... userIds) {
+        return deleteManagers(ChatManagerDeleteRequest.of(dialogId, userIds));
+    }
 }

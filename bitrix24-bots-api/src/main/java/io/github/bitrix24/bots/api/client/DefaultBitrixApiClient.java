@@ -329,6 +329,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         public BitrixResponse<BooleanResult> addManagers(ChatManagerAddRequest request) {
             return callMethod("imbot.v2.Chat.Manager.add", request, BooleanResult.class);
         }
+
+        @Override
+        public BitrixResponse<BooleanResult> deleteManagers(ChatManagerDeleteRequest request) {
+            return callMethod("imbot.v2.Chat.Manager.delete", request, BooleanResult.class);
+        }
     }
 
     private class DefaultMessageApi implements MessageApi {
