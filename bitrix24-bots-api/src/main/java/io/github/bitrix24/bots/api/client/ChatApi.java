@@ -67,4 +67,17 @@ public interface ChatApi {
     default BitrixResponse<BooleanResult> leave(String dialogId) {
         return leave(ChatLeaveRequest.of(dialogId));
     }
+
+    /**
+     * Adds users to a group chat via {@code imbot.v2.Chat.User.add}.
+     */
+    BitrixResponse<BooleanResult> addUsers(ChatUserAddRequest request);
+
+    default BitrixResponse<BooleanResult> addUsers(String dialogId, List<Long> userIds) {
+        return addUsers(ChatUserAddRequest.of(dialogId, userIds));
+    }
+
+    default BitrixResponse<BooleanResult> addUsers(String dialogId, Long... userIds) {
+        return addUsers(ChatUserAddRequest.of(dialogId, userIds));
+    }
 }

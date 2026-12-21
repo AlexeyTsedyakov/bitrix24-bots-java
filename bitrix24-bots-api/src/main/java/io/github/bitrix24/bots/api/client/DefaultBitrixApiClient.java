@@ -307,6 +307,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         public BitrixResponse<BooleanResult> leave(ChatLeaveRequest request) {
             return callMethod("imbot.v2.Chat.leave", request, BooleanResult.class);
         }
+
+        @Override
+        public BitrixResponse<BooleanResult> addUsers(ChatUserAddRequest request) {
+            return callMethod("imbot.v2.Chat.User.add", request, BooleanResult.class);
+        }
     }
 
     private class DefaultMessageApi implements MessageApi {
