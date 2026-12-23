@@ -93,6 +93,15 @@ public interface MessageApi {
     }
 
     /**
+     * Removes a bot reaction from a message via {@code imbot.v2.Chat.Message.Reaction.delete}.
+     */
+    BitrixResponse<BooleanResult> deleteReaction(DeleteMessageReactionRequest request);
+
+    default BitrixResponse<BooleanResult> deleteReaction(Long messageId, Reaction reaction) {
+        return deleteReaction(DeleteMessageReactionRequest.of(messageId, reaction));
+    }
+
+    /**
      * Sends typing/input action notification via {@code imbot.v2.Chat.InputAction.notify}.
      */
     BitrixResponse<BooleanResult> sendTyping(SendTypingRequest request);

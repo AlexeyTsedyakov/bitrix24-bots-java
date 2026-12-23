@@ -1035,4 +1035,33 @@ class MessageModelTest {
         assertThat(byFactory.getBotId()).isNull();
         assertThat(byFactory.getBotToken()).isNull();
     }
+
+    @Test
+    @DisplayName("Tests method.message.DeleteMessageReactionRequest serialization, factory method, and botToken masking")
+    void testDeleteMessageReactionRequestSerialization() {
+        DeleteMessageReactionRequest request = DeleteMessageReactionRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .messageId(789L)
+                .reaction(Reaction.LIKE)
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"")
+                .contains("\"messageId\":789")
+                .contains("\"reaction\":\"like\"");
+
+        DeleteMessageReactionRequest deserialized = BitrixJsonMapper.fromJson(json, DeleteMessageReactionRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        DeleteMessageReactionRequest byFactory = DeleteMessageReactionRequest.of(789L, Reaction.FIRE);
+        assertThat(byFactory.getMessageId()).isEqualTo(789L);
+        assertThat(byFactory.getReaction()).isEqualTo(Reaction.FIRE);
+        assertThat(byFactory.getBotId()).isNull();
+        assertThat(byFactory.getBotToken()).isNull();
+    }
 }

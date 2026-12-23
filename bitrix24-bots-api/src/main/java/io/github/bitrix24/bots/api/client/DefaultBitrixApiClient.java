@@ -373,6 +373,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         }
 
         @Override
+        public BitrixResponse<BooleanResult> deleteReaction(DeleteMessageReactionRequest request) {
+            return callMethod("imbot.v2.Chat.Message.Reaction.delete", request, BooleanResult.class);
+        }
+
+        @Override
         public BitrixResponse<BooleanResult> sendTyping(SendTypingRequest request) {
             return callMethod("imbot.v2.Chat.InputAction.notify", request, BooleanResult.class);
         }

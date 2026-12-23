@@ -857,6 +857,42 @@ class BitrixApiClientTest {
     }
 
     @Test
+    @DisplayName("Should remove reaction from message via imbot.v2.Chat.Message.Reaction.delete")
+    void testMessageReactionDelete() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": {
+                        "result": true
+                    },
+                    "time": {
+                        "start": 1728626400.123,
+                        "finish": 1728626400.234,
+                        "duration": 0.111,
+                        "processing": 0.045,
+                        "date_start": "2024-10-11T10:00:00+03:00",
+                        "date_finish": "2024-10-11T10:00:00+03:00"
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<BooleanResult> response = client.message().deleteReaction(789L, Reaction.LIKE);
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getTime()).isNotNull();
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.Message.Reaction.delete");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"my_bot_token\"")
+                .contains("\"messageId\":789")
+                .contains("\"reaction\":\"like\"");
+    }
+
+    @Test
     @DisplayName("Should register, unregister and answer commands via imbot.v2.Command.*")
     void testCommandMethods() throws InterruptedException {
         // 1. register
