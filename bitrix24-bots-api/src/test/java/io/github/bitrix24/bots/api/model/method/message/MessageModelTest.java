@@ -989,4 +989,50 @@ class MessageModelTest {
         assertThat(result.getHasPrevPage()).isFalse();
         assertThat(result.getHasNextPage()).isFalse();
     }
+
+    @Test
+    @DisplayName("Tests method.message.Reaction enum serialization and deserialization")
+    void testReactionEnumSerializationAndDeserialization() {
+        assertThat(Reaction.values()).hasSize(48);
+        assertThat(BitrixJsonMapper.toJson(Reaction.LIKE)).isEqualTo("\"like\"");
+        assertThat(BitrixJsonMapper.toJson(Reaction.FACE_WITH_TEARS_OF_JOY)).isEqualTo("\"faceWithTearsOfJoy\"");
+        assertThat(BitrixJsonMapper.toJson(Reaction.WHITE_HEAVY_CHECK_MARK)).isEqualTo("\"whiteHeavyCheckMark\"");
+        assertThat(BitrixJsonMapper.toJson(Reaction.HUNDRED_POINTS)).isEqualTo("\"hundredPoints\"");
+
+        assertThat(BitrixJsonMapper.fromJson("\"like\"", Reaction.class)).isEqualTo(Reaction.LIKE);
+        assertThat(Reaction.fromString("facewithtearsofjoy")).isEqualTo(Reaction.FACE_WITH_TEARS_OF_JOY);
+        assertThat(Reaction.fromString("WHITE_HEAVY_CHECK_MARK")).isEqualTo(Reaction.WHITE_HEAVY_CHECK_MARK);
+        assertThat(Reaction.fromString(" ")).isNull();
+        assertThat(Reaction.fromString(null)).isNull();
+        assertThat(Reaction.fromString("unknown")).isNull();
+    }
+
+    @Test
+    @DisplayName("Tests method.message.AddMessageReactionRequest serialization, factory method, and botToken masking")
+    void testAddMessageReactionRequestSerialization() {
+        AddMessageReactionRequest request = AddMessageReactionRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .messageId(789L)
+                .reaction(Reaction.LIKE)
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"")
+                .contains("\"messageId\":789")
+                .contains("\"reaction\":\"like\"");
+
+        AddMessageReactionRequest deserialized = BitrixJsonMapper.fromJson(json, AddMessageReactionRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        AddMessageReactionRequest byFactory = AddMessageReactionRequest.of(789L, Reaction.FIRE);
+        assertThat(byFactory.getMessageId()).isEqualTo(789L);
+        assertThat(byFactory.getReaction()).isEqualTo(Reaction.FIRE);
+        assertThat(byFactory.getBotId()).isNull();
+        assertThat(byFactory.getBotToken()).isNull();
+    }
 }

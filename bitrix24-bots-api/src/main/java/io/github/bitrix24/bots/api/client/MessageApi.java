@@ -84,6 +84,15 @@ public interface MessageApi {
     }
 
     /**
+     * Adds a bot reaction to a message via {@code imbot.v2.Chat.Message.Reaction.add}.
+     */
+    BitrixResponse<BooleanResult> addReaction(AddMessageReactionRequest request);
+
+    default BitrixResponse<BooleanResult> addReaction(Long messageId, Reaction reaction) {
+        return addReaction(AddMessageReactionRequest.of(messageId, reaction));
+    }
+
+    /**
      * Sends typing/input action notification via {@code imbot.v2.Chat.InputAction.notify}.
      */
     BitrixResponse<BooleanResult> sendTyping(SendTypingRequest request);
