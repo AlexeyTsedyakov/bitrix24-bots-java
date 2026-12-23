@@ -381,6 +381,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         public BitrixResponse<BooleanResult> sendTyping(SendTypingRequest request) {
             return callMethod("imbot.v2.Chat.InputAction.notify", request, BooleanResult.class);
         }
+
+        @Override
+        public BitrixResponse<BooleanResult> setTextFieldEnabled(ChatTextFieldEnabledRequest request) {
+            return callMethod("imbot.v2.Chat.TextField.enabled", request, BooleanResult.class);
+        }
     }
 
     private class DefaultCommandApi implements CommandApi {

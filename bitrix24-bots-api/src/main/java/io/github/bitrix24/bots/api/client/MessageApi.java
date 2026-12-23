@@ -121,4 +121,13 @@ public interface MessageApi {
     default BitrixResponse<BooleanResult> sendTyping(String dialogId, StatusMessageCode statusMessageCode, int durationSeconds) {
         return sendTyping(SendTypingRequest.of(dialogId, statusMessageCode, durationSeconds));
     }
+
+    /**
+     * Enables or disables the chat text input field via {@code imbot.v2.Chat.TextField.enabled}.
+     */
+    BitrixResponse<BooleanResult> setTextFieldEnabled(ChatTextFieldEnabledRequest request);
+
+    default BitrixResponse<BooleanResult> setTextFieldEnabled(String dialogId, boolean enabled) {
+        return setTextFieldEnabled(ChatTextFieldEnabledRequest.of(dialogId, enabled));
+    }
 }

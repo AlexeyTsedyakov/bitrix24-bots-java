@@ -1064,4 +1064,39 @@ class MessageModelTest {
         assertThat(byFactory.getBotId()).isNull();
         assertThat(byFactory.getBotToken()).isNull();
     }
+
+    @Test
+    @DisplayName("Tests method.message.ChatTextFieldEnabledRequest serialization, factory methods, and botToken masking")
+    void testChatTextFieldEnabledRequestSerialization() {
+        ChatTextFieldEnabledRequest request = ChatTextFieldEnabledRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .dialogId("chat5")
+                .enabled(false)
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"")
+                .contains("\"dialogId\":\"chat5\"")
+                .contains("\"enabled\":false");
+
+        ChatTextFieldEnabledRequest deserialized = BitrixJsonMapper.fromJson(json, ChatTextFieldEnabledRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        ChatTextFieldEnabledRequest byDialog = ChatTextFieldEnabledRequest.of("chat5");
+        assertThat(byDialog.getDialogId()).isEqualTo("chat5");
+        assertThat(byDialog.getEnabled()).isNull();
+        assertThat(byDialog.getBotId()).isNull();
+        assertThat(byDialog.getBotToken()).isNull();
+
+        ChatTextFieldEnabledRequest byDialogAndEnabled = ChatTextFieldEnabledRequest.of("chat5", false);
+        assertThat(byDialogAndEnabled.getDialogId()).isEqualTo("chat5");
+        assertThat(byDialogAndEnabled.getEnabled()).isFalse();
+        assertThat(byDialogAndEnabled.getBotId()).isNull();
+        assertThat(byDialogAndEnabled.getBotToken()).isNull();
+    }
 }
