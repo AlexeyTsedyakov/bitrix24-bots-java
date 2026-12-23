@@ -4,6 +4,7 @@ import io.github.bitrix24.bots.api.exception.BitrixApiException;
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
 import io.github.bitrix24.bots.api.model.method.bot.*;
 import io.github.bitrix24.bots.api.model.method.chat.*;
+import io.github.bitrix24.bots.api.model.method.chat.ui.*;
 import io.github.bitrix24.bots.api.model.method.command.CommandAnswerRequest;
 import io.github.bitrix24.bots.api.model.method.command.CommandRegisterRequest;
 import io.github.bitrix24.bots.api.model.method.command.CommandRegisterResult;
@@ -334,6 +335,16 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         public BitrixResponse<BooleanResult> deleteManagers(ChatManagerDeleteRequest request) {
             return callMethod("imbot.v2.Chat.Manager.delete", request, BooleanResult.class);
         }
+
+        @Override
+        public BitrixResponse<BooleanResult> sendTyping(SendTypingRequest request) {
+            return callMethod("imbot.v2.Chat.InputAction.notify", request, BooleanResult.class);
+        }
+
+        @Override
+        public BitrixResponse<BooleanResult> setTextFieldEnabled(ChatTextFieldEnabledRequest request) {
+            return callMethod("imbot.v2.Chat.TextField.enabled", request, BooleanResult.class);
+        }
     }
 
     private class DefaultMessageApi implements MessageApi {
@@ -375,16 +386,6 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         @Override
         public BitrixResponse<BooleanResult> deleteReaction(DeleteMessageReactionRequest request) {
             return callMethod("imbot.v2.Chat.Message.Reaction.delete", request, BooleanResult.class);
-        }
-
-        @Override
-        public BitrixResponse<BooleanResult> sendTyping(SendTypingRequest request) {
-            return callMethod("imbot.v2.Chat.InputAction.notify", request, BooleanResult.class);
-        }
-
-        @Override
-        public BitrixResponse<BooleanResult> setTextFieldEnabled(ChatTextFieldEnabledRequest request) {
-            return callMethod("imbot.v2.Chat.TextField.enabled", request, BooleanResult.class);
         }
     }
 

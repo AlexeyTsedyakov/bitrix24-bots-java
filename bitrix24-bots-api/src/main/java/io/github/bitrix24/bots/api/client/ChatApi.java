@@ -3,12 +3,13 @@ package io.github.bitrix24.bots.api.client;
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
 import io.github.bitrix24.bots.api.model.common.BooleanResult;
 import io.github.bitrix24.bots.api.model.method.chat.*;
+import io.github.bitrix24.bots.api.model.method.chat.ui.*;
 import io.github.bitrix24.bots.api.model.object.User;
 
 import java.util.List;
 
 /**
- * Client interface for {@code imbot.v2.Chat.*} management methods.
+ * Client interface for {@code imbot.v2.Chat.*} management and chat UI methods.
  */
 public interface ChatApi {
 
@@ -132,5 +133,35 @@ public interface ChatApi {
 
     default BitrixResponse<BooleanResult> deleteManagers(String dialogId, Long... userIds) {
         return deleteManagers(ChatManagerDeleteRequest.of(dialogId, userIds));
+    }
+
+    /**
+     * Sends typing/input action notification via {@code imbot.v2.Chat.InputAction.notify}.
+     */
+    BitrixResponse<BooleanResult> sendTyping(SendTypingRequest request);
+
+    default BitrixResponse<BooleanResult> sendTyping(String dialogId) {
+        return sendTyping(SendTypingRequest.of(dialogId));
+    }
+
+    default BitrixResponse<BooleanResult> sendTyping(String dialogId, int durationSeconds) {
+        return sendTyping(SendTypingRequest.of(dialogId, durationSeconds));
+    }
+
+    default BitrixResponse<BooleanResult> sendTyping(String dialogId, StatusMessageCode statusMessageCode) {
+        return sendTyping(SendTypingRequest.of(dialogId, statusMessageCode));
+    }
+
+    default BitrixResponse<BooleanResult> sendTyping(String dialogId, StatusMessageCode statusMessageCode, int durationSeconds) {
+        return sendTyping(SendTypingRequest.of(dialogId, statusMessageCode, durationSeconds));
+    }
+
+    /**
+     * Enables or disables the chat text input field via {@code imbot.v2.Chat.TextField.enabled}.
+     */
+    BitrixResponse<BooleanResult> setTextFieldEnabled(ChatTextFieldEnabledRequest request);
+
+    default BitrixResponse<BooleanResult> setTextFieldEnabled(String dialogId, boolean enabled) {
+        return setTextFieldEnabled(ChatTextFieldEnabledRequest.of(dialogId, enabled));
     }
 }

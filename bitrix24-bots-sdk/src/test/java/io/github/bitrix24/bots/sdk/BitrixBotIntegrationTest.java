@@ -271,8 +271,6 @@ class BitrixBotIntegrationTest {
                 @Override public BitrixResponse<GetMessageContextResult> getContext(GetMessageContextRequest r) { return null; }
                 @Override public BitrixResponse<BooleanResult> addReaction(AddMessageReactionRequest r) { return BitrixResponse.ok(BooleanResult.of(true)); }
                 @Override public BitrixResponse<BooleanResult> deleteReaction(DeleteMessageReactionRequest r) { return BitrixResponse.ok(BooleanResult.of(true)); }
-                @Override public BitrixResponse<BooleanResult> sendTyping(SendTypingRequest r) { return BitrixResponse.ok(BooleanResult.of(true)); }
-                @Override public BitrixResponse<BooleanResult> setTextFieldEnabled(ChatTextFieldEnabledRequest r) { return BitrixResponse.ok(BooleanResult.of(true)); }
             };
         }
 

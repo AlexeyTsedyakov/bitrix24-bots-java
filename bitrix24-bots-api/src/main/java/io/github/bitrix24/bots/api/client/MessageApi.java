@@ -5,7 +5,7 @@ import io.github.bitrix24.bots.api.model.common.BooleanResult;
 import io.github.bitrix24.bots.api.model.method.message.*;
 
 /**
- * Client interface for {@code imbot.v2.Chat.Message.*} and related chat UI methods.
+ * Client interface for {@code imbot.v2.Chat.Message.*} methods.
  */
 public interface MessageApi {
 
@@ -99,35 +99,5 @@ public interface MessageApi {
 
     default BitrixResponse<BooleanResult> deleteReaction(Long messageId, Reaction reaction) {
         return deleteReaction(DeleteMessageReactionRequest.of(messageId, reaction));
-    }
-
-    /**
-     * Sends typing/input action notification via {@code imbot.v2.Chat.InputAction.notify}.
-     */
-    BitrixResponse<BooleanResult> sendTyping(SendTypingRequest request);
-
-    default BitrixResponse<BooleanResult> sendTyping(String dialogId) {
-        return sendTyping(SendTypingRequest.of(dialogId));
-    }
-
-    default BitrixResponse<BooleanResult> sendTyping(String dialogId, int durationSeconds) {
-        return sendTyping(SendTypingRequest.of(dialogId, durationSeconds));
-    }
-
-    default BitrixResponse<BooleanResult> sendTyping(String dialogId, StatusMessageCode statusMessageCode) {
-        return sendTyping(SendTypingRequest.of(dialogId, statusMessageCode));
-    }
-
-    default BitrixResponse<BooleanResult> sendTyping(String dialogId, StatusMessageCode statusMessageCode, int durationSeconds) {
-        return sendTyping(SendTypingRequest.of(dialogId, statusMessageCode, durationSeconds));
-    }
-
-    /**
-     * Enables or disables the chat text input field via {@code imbot.v2.Chat.TextField.enabled}.
-     */
-    BitrixResponse<BooleanResult> setTextFieldEnabled(ChatTextFieldEnabledRequest request);
-
-    default BitrixResponse<BooleanResult> setTextFieldEnabled(String dialogId, boolean enabled) {
-        return setTextFieldEnabled(ChatTextFieldEnabledRequest.of(dialogId, enabled));
     }
 }

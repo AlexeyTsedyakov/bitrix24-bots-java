@@ -29,12 +29,12 @@ public interface BitrixApiClient extends AutoCloseable {
     BotApi bot();
 
     /**
-     * Accesses group chat management methods ({@code imbot.v2.Chat.add}, {@code get}, {@code update}, users, managers).
+     * Accesses group chat management and UI methods ({@code imbot.v2.Chat.*}, including {@code InputAction} and {@code TextField}).
      */
     ChatApi chat();
 
     /**
-     * Accesses chat and message methods ({@code imbot.v2.Chat.Message.*} and input actions).
+     * Accesses message methods ({@code imbot.v2.Chat.Message.*}).
      */
     MessageApi message();
 

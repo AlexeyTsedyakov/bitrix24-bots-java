@@ -578,6 +578,56 @@ class BitrixApiClientTest {
     }
 
     @Test
+    @DisplayName("Should send input action notification via imbot.v2.Chat.InputAction.notify")
+    void testChatInputActionNotify() throws InterruptedException {
+        server.enqueue(new MockResponse().setBody("{\"result\": {\"result\": true}}").setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<BooleanResult> typingResp = client.chat().sendTyping("chat5", 15);
+        assertThat(typingResp.isSuccess()).isTrue();
+        assertThat(typingResp.getResultOrThrow().getResult()).isTrue();
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.InputAction.notify");
+        assertThat(req.getBody().readUtf8()).contains("\"duration\":15");
+    }
+
+    @Test
+    @DisplayName("Should enable or disable chat text field via imbot.v2.Chat.TextField.enabled")
+    void testChatTextFieldEnabled() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": {
+                        "result": true
+                    },
+                    "time": {
+                        "start": 1728626400.123,
+                        "finish": 1728626400.234,
+                        "duration": 0.111,
+                        "processing": 0.045,
+                        "date_start": "2024-10-11T10:00:00+03:00",
+                        "date_finish": "2024-10-11T10:00:00+03:00"
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<BooleanResult> response = client.chat().setTextFieldEnabled("chat5", false);
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getTime()).isNotNull();
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.TextField.enabled");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"my_bot_token\"")
+                .contains("\"dialogId\":\"chat5\"")
+                .contains("\"enabled\":false");
+    }
+
+    @Test
     @DisplayName("Should send message with keyboard and attach via imbot.v2.Chat.Message.send")
     void testMessageSend() throws InterruptedException {
         String jsonResponse = """
@@ -662,16 +712,6 @@ class BitrixApiClientTest {
 
         RecordedRequest req3 = server.takeRequest();
         assertThat(req3.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.Message.read");
-
-        // 4. sendTyping
-        server.enqueue(new MockResponse().setBody("{\"result\": {\"result\": true}}").setHeader("Content-Type", "application/json"));
-        BitrixResponse<BooleanResult> typingResp = client.message().sendTyping("chat5", 15);
-        assertThat(typingResp.isSuccess()).isTrue();
-        assertThat(typingResp.getResultOrThrow().getResult()).isTrue();
-
-        RecordedRequest req4 = server.takeRequest();
-        assertThat(req4.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.InputAction.notify");
-        assertThat(req4.getBody().readUtf8()).contains("\"duration\":15");
     }
 
     @Test
@@ -890,42 +930,6 @@ class BitrixApiClientTest {
                 .contains("\"botToken\":\"my_bot_token\"")
                 .contains("\"messageId\":789")
                 .contains("\"reaction\":\"like\"");
-    }
-
-    @Test
-    @DisplayName("Should enable or disable chat text field via imbot.v2.Chat.TextField.enabled")
-    void testChatTextFieldEnabled() throws InterruptedException {
-        String jsonResponse = """
-                {
-                    "result": {
-                        "result": true
-                    },
-                    "time": {
-                        "start": 1728626400.123,
-                        "finish": 1728626400.234,
-                        "duration": 0.111,
-                        "processing": 0.045,
-                        "date_start": "2024-10-11T10:00:00+03:00",
-                        "date_finish": "2024-10-11T10:00:00+03:00"
-                    }
-                }
-                """;
-        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
-
-        BitrixResponse<BooleanResult> response = client.message().setTextFieldEnabled("chat5", false);
-
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getResult()).isTrue();
-        assertThat(response.getTime()).isNotNull();
-
-        RecordedRequest req = server.takeRequest();
-        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.TextField.enabled");
-        String body = req.getBody().readUtf8();
-        assertThat(body)
-                .contains("\"botId\":456")
-                .contains("\"botToken\":\"my_bot_token\"")
-                .contains("\"dialogId\":\"chat5\"")
-                .contains("\"enabled\":false");
     }
 
     @Test

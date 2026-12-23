@@ -1,4 +1,4 @@
-package io.github.bitrix24.bots.api.model.method.message;
+package io.github.bitrix24.bots.api.model.method.chat.ui;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
