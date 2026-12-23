@@ -675,6 +675,65 @@ class BitrixApiClientTest {
     }
 
     @Test
+    @DisplayName("Should get message by ID via imbot.v2.Chat.Message.get")
+    void testMessageGet() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": {
+                        "message": {
+                            "id": 789,
+                            "chatId": 5,
+                            "authorId": 1,
+                            "date": "2026-03-19T14:30:00+03:00",
+                            "text": "Привет! Как дела?",
+                            "isSystem": false,
+                            "uuid": null,
+                            "forward": null,
+                            "params": [],
+                            "viewedByOthers": true
+                        },
+                        "user": {
+                            "id": 1,
+                            "active": true,
+                            "name": "John Smith",
+                            "bot": false,
+                            "type": "user"
+                        }
+                    },
+                    "time": {
+                        "start": 1773919860.123,
+                        "finish": 1773919860.234,
+                        "duration": 0.111,
+                        "processing": 0.045,
+                        "date_start": "2026-03-19T14:31:00+03:00",
+                        "date_finish": "2026-03-19T14:31:00+03:00"
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<GetMessageResult> response = client.message().get(789L);
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getTime()).isNotNull();
+        GetMessageResult result = response.getResultOrThrow();
+        assertThat(result.getMessage().getId()).isEqualTo(789L);
+        assertThat(result.getMessage().getChatId()).isEqualTo(5L);
+        assertThat(result.getMessage().getText()).isEqualTo("Привет! Как дела?");
+        assertThat(result.getMessage().getViewedByOthers()).isTrue();
+        assertThat(result.getUser().getId()).isEqualTo(1L);
+        assertThat(result.getUser().getName()).isEqualTo("John Smith");
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.Message.get");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"my_bot_token\"")
+                .contains("\"messageId\":789");
+    }
+
+    @Test
     @DisplayName("Should register, unregister and answer commands via imbot.v2.Command.*")
     void testCommandMethods() throws InterruptedException {
         // 1. register

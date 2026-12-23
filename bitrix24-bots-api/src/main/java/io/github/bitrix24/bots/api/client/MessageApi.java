@@ -62,6 +62,15 @@ public interface MessageApi {
     }
 
     /**
+     * Gets a message by ID via {@code imbot.v2.Chat.Message.get}.
+     */
+    BitrixResponse<GetMessageResult> get(GetMessageRequest request);
+
+    default BitrixResponse<GetMessageResult> get(Long messageId) {
+        return get(GetMessageRequest.of(messageId));
+    }
+
+    /**
      * Sends typing/input action notification via {@code imbot.v2.Chat.InputAction.notify}.
      */
     BitrixResponse<BooleanResult> sendTyping(SendTypingRequest request);

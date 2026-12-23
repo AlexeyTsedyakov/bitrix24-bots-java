@@ -358,6 +358,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         }
 
         @Override
+        public BitrixResponse<GetMessageResult> get(GetMessageRequest request) {
+            return callMethod("imbot.v2.Chat.Message.get", request, GetMessageResult.class);
+        }
+
+        @Override
         public BitrixResponse<BooleanResult> sendTyping(SendTypingRequest request) {
             return callMethod("imbot.v2.Chat.InputAction.notify", request, BooleanResult.class);
         }

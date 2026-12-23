@@ -811,4 +811,78 @@ class MessageModelTest {
         assertThat(built.isEmpty()).isFalse();
         assertThat(new Keyboard().isEmpty()).isTrue();
     }
+
+    @Test
+    @DisplayName("Tests method.message.GetMessageRequest serialization, factory method, and botToken masking")
+    void testGetMessageRequestSerialization() {
+        GetMessageRequest request = GetMessageRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .messageId(789L)
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"")
+                .contains("\"messageId\":789");
+
+        GetMessageRequest deserialized = BitrixJsonMapper.fromJson(json, GetMessageRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        GetMessageRequest byFactory = GetMessageRequest.of(789L);
+        assertThat(byFactory.getMessageId()).isEqualTo(789L);
+        assertThat(byFactory.getBotId()).isNull();
+        assertThat(byFactory.getBotToken()).isNull();
+    }
+
+    @Test
+    @DisplayName("Tests method.message.GetMessageResult deserialization against imbot.v2.Chat.Message.get example")
+    void testGetMessageResultDeserialization() {
+        String json = """
+                {
+                    "message": {
+                        "id": 789,
+                        "chatId": 5,
+                        "authorId": 1,
+                        "date": "2026-03-19T14:30:00+03:00",
+                        "text": "Привет! Как дела?",
+                        "isSystem": false,
+                        "uuid": null,
+                        "forward": null,
+                        "params": [],
+                        "viewedByOthers": true
+                    },
+                    "user": {
+                        "id": 1,
+                        "active": true,
+                        "name": "John Smith",
+                        "bot": false,
+                        "type": "user"
+                    }
+                }
+                """;
+
+        GetMessageResult result = BitrixJsonMapper.fromJson(json, GetMessageResult.class);
+        assertThat(result).isNotNull();
+        assertThat(result.getMessage()).isNotNull();
+        assertThat(result.getMessage().getId()).isEqualTo(789L);
+        assertThat(result.getMessage().getChatId()).isEqualTo(5L);
+        assertThat(result.getMessage().getAuthorId()).isEqualTo(1L);
+        assertThat(result.getMessage().getDate()).isNotNull();
+        assertThat(result.getMessage().getText()).isEqualTo("Привет! Как дела?");
+        assertThat(result.getMessage().getIsSystem()).isFalse();
+        assertThat(result.getMessage().getUuid()).isNull();
+        assertThat(result.getMessage().getForward().isNull()).isTrue();
+        assertThat(result.getMessage().getParams()).isNotNull();
+        assertThat(result.getMessage().getViewedByOthers()).isTrue();
+        assertThat(result.getUser()).isNotNull();
+        assertThat(result.getUser().getId()).isEqualTo(1L);
+        assertThat(result.getUser().getActive()).isTrue();
+        assertThat(result.getUser().getName()).isEqualTo("John Smith");
+        assertThat(result.getUser().getBot()).isFalse();
+        assertThat(result.getUser().getType()).isEqualTo("user");
+    }
 }

@@ -267,6 +267,7 @@ class BitrixBotIntegrationTest {
                 @Override public BitrixResponse<BooleanResult> update(UpdateMessageRequest r) { return BitrixResponse.ok(BooleanResult.of(true)); }
                 @Override public BitrixResponse<BooleanResult> delete(DeleteMessageRequest r) { return BitrixResponse.ok(BooleanResult.of(true)); }
                 @Override public BitrixResponse<ReadMessageResult> read(ReadMessageRequest r) { return null; }
+                @Override public BitrixResponse<GetMessageResult> get(GetMessageRequest r) { return null; }
                 @Override public BitrixResponse<BooleanResult> sendTyping(SendTypingRequest r) { return BitrixResponse.ok(BooleanResult.of(true)); }
             };
         }
