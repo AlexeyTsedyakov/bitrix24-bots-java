@@ -23,6 +23,15 @@ public interface CommandApi {
     }
 
     /**
+     * Updates an existing bot slash command via {@code imbot.v2.Command.update}.
+     */
+    BitrixResponse<CommandUpdateResult> update(CommandUpdateRequest request);
+
+    default BitrixResponse<CommandUpdateResult> update(Long commandId, CommandUpdateFields fields) {
+        return update(CommandUpdateRequest.of(commandId, fields));
+    }
+
+    /**
      * Unregisters/deletes a slash command via {@code imbot.v2.Command.unregister}.
      */
     BitrixResponse<BooleanResult> unregister(CommandUnregisterRequest request);

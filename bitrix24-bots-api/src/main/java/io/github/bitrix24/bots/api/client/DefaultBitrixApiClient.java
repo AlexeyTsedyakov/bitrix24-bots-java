@@ -5,10 +5,7 @@ import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
 import io.github.bitrix24.bots.api.model.method.bot.*;
 import io.github.bitrix24.bots.api.model.method.chat.*;
 import io.github.bitrix24.bots.api.model.method.chat.ui.*;
-import io.github.bitrix24.bots.api.model.method.command.CommandAnswerRequest;
-import io.github.bitrix24.bots.api.model.method.command.CommandRegisterRequest;
-import io.github.bitrix24.bots.api.model.method.command.CommandRegisterResult;
-import io.github.bitrix24.bots.api.model.method.command.CommandUnregisterRequest;
+import io.github.bitrix24.bots.api.model.method.command.*;
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
 import io.github.bitrix24.bots.api.model.common.BitrixTime;
 import io.github.bitrix24.bots.api.model.common.BooleanResult;
@@ -393,6 +390,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         @Override
         public BitrixResponse<CommandRegisterResult> register(CommandRegisterRequest request) {
             return callMethod("imbot.v2.Command.register", request, CommandRegisterResult.class);
+        }
+
+        @Override
+        public BitrixResponse<CommandUpdateResult> update(CommandUpdateRequest request) {
+            return callMethod("imbot.v2.Command.update", request, CommandUpdateResult.class);
         }
 
         @Override

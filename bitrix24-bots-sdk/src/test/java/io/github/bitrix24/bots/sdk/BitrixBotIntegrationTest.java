@@ -283,6 +283,7 @@ class BitrixBotIntegrationTest {
                             .command(Command.builder().id("888").build())
                             .build());
                 }
+                @Override public BitrixResponse<CommandUpdateResult> update(CommandUpdateRequest r) { return null; }
                 @Override public BitrixResponse<BooleanResult> unregister(CommandUnregisterRequest r) { return BitrixResponse.ok(BooleanResult.of(true)); }
                 @Override
                 public BitrixResponse<BooleanResult> answer(CommandAnswerRequest request) {

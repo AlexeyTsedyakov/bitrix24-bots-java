@@ -7,7 +7,7 @@ import io.github.bitrix24.bots.api.model.common.SortOrder;
 import io.github.bitrix24.bots.api.model.common.batch.BatchResult;
 import io.github.bitrix24.bots.api.model.method.bot.*;
 import io.github.bitrix24.bots.api.model.method.chat.*;
-import io.github.bitrix24.bots.api.model.method.command.CommandRegisterResult;
+import io.github.bitrix24.bots.api.model.method.command.*;
 import io.github.bitrix24.bots.api.model.method.event.EventGetResult;
 import io.github.bitrix24.bots.api.model.method.event.EventType;
 import io.github.bitrix24.bots.api.model.method.file.FileDownloadResult;
@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -975,6 +976,61 @@ class BitrixApiClientTest {
         RecordedRequest req3 = server.takeRequest();
         assertThat(req3.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Command.unregister");
         assertThat(req3.getBody().readUtf8()).contains("\"commandId\":42");
+    }
+
+    @Test
+    @DisplayName("Should update command preserving null translation deletion via imbot.v2.Command.update")
+    void testCommandUpdate() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": {
+                        "command": {
+                            "id": 42,
+                            "botId": 456,
+                            "command": "/help",
+                            "common": false,
+                            "hidden": false,
+                            "extranetSupport": false
+                        }
+                    },
+                    "time": {
+                        "start": 1728626400.123,
+                        "finish": 1728626400.234,
+                        "duration": 0.111,
+                        "processing": 0.045,
+                        "date_start": "2024-10-11T10:00:00+03:00",
+                        "date_finish": "2024-10-11T10:00:00+03:00"
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        Map<String, String> title = new LinkedHashMap<>();
+        title.put("ru", "Помощь");
+        title.put("en", null);
+        CommandUpdateFields fields = CommandUpdateFields.builder()
+                .title(title)
+                .build();
+
+        BitrixResponse<CommandUpdateResult> response = client.command().update(42L, fields);
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getTime()).isNotNull();
+        CommandUpdateResult result = response.getResultOrThrow();
+        assertThat(result.getCommand().getId()).isEqualTo("42");
+        assertThat(result.getCommand().getBotId()).isEqualTo(456L);
+        assertThat(result.getCommand().getCommand()).isEqualTo("/help");
+        assertThat(result.getCommand().getExtranetSupport()).isFalse();
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Command.update");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"my_bot_token\"")
+                .contains("\"commandId\":42")
+                .contains("\"ru\":\"Помощь\"")
+                .contains("\"en\":null");
     }
 
     @Test

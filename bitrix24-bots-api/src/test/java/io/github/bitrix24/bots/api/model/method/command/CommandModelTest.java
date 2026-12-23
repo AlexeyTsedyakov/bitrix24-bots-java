@@ -8,6 +8,7 @@ import io.github.bitrix24.bots.api.model.method.message.keyboard.KeyboardButton;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -218,5 +219,103 @@ class CommandModelTest {
         assertThat(factoryRequest.getFields()).isEqualTo(CommandAnswerFields.of("Quick reply"));
         assertThat(factoryRequest.getBotId()).isNull();
         assertThat(factoryRequest.getBotToken()).isNull();
+    }
+
+    @Test
+    @DisplayName("Tests method.command.CommandUpdateFields serialization preserving explicit null translations")
+    void testCommandUpdateFieldsSerialization() {
+        Map<String, String> title = new LinkedHashMap<>();
+        title.put("ru", "Помощь");
+        title.put("en", null);
+
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("ru", "запрос");
+        params.put("en", null);
+
+        CommandUpdateFields fields = CommandUpdateFields.builder()
+                .command("help")
+                .title(title)
+                .params(params)
+                .common(true)
+                .hidden(false)
+                .extranetSupport(false)
+                .build();
+
+        String json = BitrixJsonMapper.toJson(fields);
+        assertThat(json)
+                .contains("\"command\":\"help\"")
+                .contains("\"ru\":\"Помощь\"")
+                .contains("\"en\":null")
+                .contains("\"ru\":\"запрос\"")
+                .contains("\"common\":true")
+                .contains("\"hidden\":false")
+                .contains("\"extranetSupport\":false");
+
+        CommandUpdateFields deserialized = BitrixJsonMapper.fromJson(json, CommandUpdateFields.class);
+        assertThat(deserialized).isEqualTo(fields);
+        assertThat(deserialized.getTitle()).containsKey("en").containsEntry("en", null);
+        assertThat(deserialized.getParams()).containsKey("en").containsEntry("en", null);
+    }
+
+    @Test
+    @DisplayName("Tests method.command.CommandUpdateRequest serialization, factory method, and botToken masking")
+    void testCommandUpdateRequestSerialization() {
+        CommandUpdateFields fields = CommandUpdateFields.builder()
+                .title(Map.of("en", "Updated help", "ru", "Обновленная помощь"))
+                .build();
+
+        CommandUpdateRequest request = CommandUpdateRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .commandId(42L)
+                .fields(fields)
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"")
+                .contains("\"commandId\":42")
+                .contains("\"fields\":{")
+                .contains("\"en\":\"Updated help\"")
+                .contains("\"ru\":\"Обновленная помощь\"");
+
+        CommandUpdateRequest deserialized = BitrixJsonMapper.fromJson(json, CommandUpdateRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        CommandUpdateRequest factoryRequest = CommandUpdateRequest.of(42L, fields);
+        assertThat(factoryRequest.getCommandId()).isEqualTo(42L);
+        assertThat(factoryRequest.getFields()).isEqualTo(fields);
+        assertThat(factoryRequest.getBotId()).isNull();
+        assertThat(factoryRequest.getBotToken()).isNull();
+    }
+
+    @Test
+    @DisplayName("Tests method.command.CommandUpdateResult deserialization against imbot.v2.Command.update example")
+    void testCommandUpdateResultDeserialization() {
+        String json = """
+                {
+                    "command": {
+                        "id": 42,
+                        "botId": 456,
+                        "command": "/help",
+                        "common": false,
+                        "hidden": false,
+                        "extranetSupport": false
+                    }
+                }
+                """;
+
+        CommandUpdateResult result = BitrixJsonMapper.fromJson(json, CommandUpdateResult.class);
+        assertThat(result).isNotNull();
+        assertThat(result.getCommand()).isNotNull();
+        assertThat(result.getCommand().getId()).isEqualTo("42");
+        assertThat(result.getCommand().getBotId()).isEqualTo(456L);
+        assertThat(result.getCommand().getCommand()).isEqualTo("/help");
+        assertThat(result.getCommand().getCommon()).isFalse();
+        assertThat(result.getCommand().getHidden()).isFalse();
+        assertThat(result.getCommand().getExtranetSupport()).isFalse();
     }
 }
