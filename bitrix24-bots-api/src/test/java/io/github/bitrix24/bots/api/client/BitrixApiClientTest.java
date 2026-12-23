@@ -734,6 +734,93 @@ class BitrixApiClientTest {
     }
 
     @Test
+    @DisplayName("Should get message context via imbot.v2.Chat.Message.getContext")
+    void testMessageGetContext() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": {
+                        "messages": [
+                            {
+                                "id": 785,
+                                "chatId": 5,
+                                "authorId": 1,
+                                "date": "2026-03-19T14:25:00+03:00",
+                                "text": "Добрый день!",
+                                "isSystem": false,
+                                "uuid": null,
+                                "forward": null,
+                                "params": [],
+                                "viewedByOthers": true
+                            },
+                            {
+                                "id": 789,
+                                "chatId": 5,
+                                "authorId": 2,
+                                "date": "2026-03-19T14:30:00+03:00",
+                                "text": "Привет! Как дела?",
+                                "isSystem": false,
+                                "uuid": null,
+                                "forward": null,
+                                "params": [],
+                                "viewedByOthers": true
+                            }
+                        ],
+                        "users": [
+                            {
+                                "id": 1,
+                                "active": true,
+                                "name": "John Smith",
+                                "bot": false,
+                                "type": "user"
+                            },
+                            {
+                                "id": 2,
+                                "active": true,
+                                "name": "Anna Davis",
+                                "bot": false,
+                                "type": "user"
+                            }
+                        ],
+                        "hasPrevPage": false,
+                        "hasNextPage": false
+                    },
+                    "time": {
+                        "start": 1773919860.123,
+                        "finish": 1773919860.234,
+                        "duration": 0.111,
+                        "processing": 0.045,
+                        "date_start": "2026-03-19T14:31:00+03:00",
+                        "date_finish": "2026-03-19T14:31:00+03:00"
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<GetMessageContextResult> response = client.message().getContext(789L, 20);
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getTime()).isNotNull();
+        GetMessageContextResult result = response.getResultOrThrow();
+        assertThat(result.getMessages()).hasSize(2);
+        assertThat(result.getMessages().get(0).getId()).isEqualTo(785L);
+        assertThat(result.getMessages().get(1).getId()).isEqualTo(789L);
+        assertThat(result.getUsers()).hasSize(2);
+        assertThat(result.getUsers().get(0).getId()).isEqualTo(1L);
+        assertThat(result.getUsers().get(1).getId()).isEqualTo(2L);
+        assertThat(result.getHasPrevPage()).isFalse();
+        assertThat(result.getHasNextPage()).isFalse();
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.Message.getContext");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"my_bot_token\"")
+                .contains("\"messageId\":789")
+                .contains("\"range\":20");
+    }
+
+    @Test
     @DisplayName("Should register, unregister and answer commands via imbot.v2.Command.*")
     void testCommandMethods() throws InterruptedException {
         // 1. register

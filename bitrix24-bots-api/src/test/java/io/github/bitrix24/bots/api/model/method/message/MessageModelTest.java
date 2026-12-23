@@ -885,4 +885,108 @@ class MessageModelTest {
         assertThat(result.getUser().getBot()).isFalse();
         assertThat(result.getUser().getType()).isEqualTo("user");
     }
+
+    @Test
+    @DisplayName("Tests method.message.GetMessageContextRequest serialization, factory methods, and botToken masking")
+    void testGetMessageContextRequestSerialization() {
+        GetMessageContextRequest request = GetMessageContextRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .messageId(789L)
+                .range(20)
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"")
+                .contains("\"messageId\":789")
+                .contains("\"range\":20");
+
+        GetMessageContextRequest deserialized = BitrixJsonMapper.fromJson(json, GetMessageContextRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        GetMessageContextRequest byMessageId = GetMessageContextRequest.of(789L);
+        assertThat(byMessageId.getMessageId()).isEqualTo(789L);
+        assertThat(byMessageId.getRange()).isNull();
+        assertThat(byMessageId.getBotId()).isNull();
+        assertThat(byMessageId.getBotToken()).isNull();
+
+        GetMessageContextRequest byMessageIdAndRange = GetMessageContextRequest.of(789L, 20);
+        assertThat(byMessageIdAndRange.getMessageId()).isEqualTo(789L);
+        assertThat(byMessageIdAndRange.getRange()).isEqualTo(20);
+        assertThat(byMessageIdAndRange.getBotId()).isNull();
+        assertThat(byMessageIdAndRange.getBotToken()).isNull();
+    }
+
+    @Test
+    @DisplayName("Tests method.message.GetMessageContextResult deserialization against imbot.v2.Chat.Message.getContext example")
+    void testGetMessageContextResultDeserialization() {
+        String json = """
+                {
+                    "messages": [
+                        {
+                            "id": 785,
+                            "chatId": 5,
+                            "authorId": 1,
+                            "date": "2026-03-19T14:25:00+03:00",
+                            "text": "Добрый день!",
+                            "isSystem": false,
+                            "uuid": null,
+                            "forward": null,
+                            "params": [],
+                            "viewedByOthers": true
+                        },
+                        {
+                            "id": 789,
+                            "chatId": 5,
+                            "authorId": 2,
+                            "date": "2026-03-19T14:30:00+03:00",
+                            "text": "Привет! Как дела?",
+                            "isSystem": false,
+                            "uuid": null,
+                            "forward": null,
+                            "params": [],
+                            "viewedByOthers": true
+                        }
+                    ],
+                    "users": [
+                        {
+                            "id": 1,
+                            "active": true,
+                            "name": "John Smith",
+                            "bot": false,
+                            "type": "user"
+                        },
+                        {
+                            "id": 2,
+                            "active": true,
+                            "name": "Anna Davis",
+                            "bot": false,
+                            "type": "user"
+                        }
+                    ],
+                    "hasPrevPage": false,
+                    "hasNextPage": false
+                }
+                """;
+
+        GetMessageContextResult result = BitrixJsonMapper.fromJson(json, GetMessageContextResult.class);
+        assertThat(result).isNotNull();
+        assertThat(result.getMessages()).hasSize(2);
+        assertThat(result.getMessages().get(0).getId()).isEqualTo(785L);
+        assertThat(result.getMessages().get(0).getText()).isEqualTo("Добрый день!");
+        assertThat(result.getMessages().get(0).getForward().isNull()).isTrue();
+        assertThat(result.getMessages().get(1).getId()).isEqualTo(789L);
+        assertThat(result.getMessages().get(1).getText()).isEqualTo("Привет! Как дела?");
+        assertThat(result.getUsers()).hasSize(2);
+        assertThat(result.getUsers().get(0).getId()).isEqualTo(1L);
+        assertThat(result.getUsers().get(0).getName()).isEqualTo("John Smith");
+        assertThat(result.getUsers().get(1).getId()).isEqualTo(2L);
+        assertThat(result.getUsers().get(1).getName()).isEqualTo("Anna Davis");
+        assertThat(result.getHasPrevPage()).isFalse();
+        assertThat(result.getHasNextPage()).isFalse();
+    }
 }

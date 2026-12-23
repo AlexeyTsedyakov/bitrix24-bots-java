@@ -71,6 +71,19 @@ public interface MessageApi {
     }
 
     /**
+     * Gets a message together with surrounding context messages via {@code imbot.v2.Chat.Message.getContext}.
+     */
+    BitrixResponse<GetMessageContextResult> getContext(GetMessageContextRequest request);
+
+    default BitrixResponse<GetMessageContextResult> getContext(Long messageId) {
+        return getContext(GetMessageContextRequest.of(messageId));
+    }
+
+    default BitrixResponse<GetMessageContextResult> getContext(Long messageId, Integer range) {
+        return getContext(GetMessageContextRequest.of(messageId, range));
+    }
+
+    /**
      * Sends typing/input action notification via {@code imbot.v2.Chat.InputAction.notify}.
      */
     BitrixResponse<BooleanResult> sendTyping(SendTypingRequest request);
