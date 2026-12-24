@@ -24,7 +24,7 @@ public class File {
     private Long id;
     private Long chatId;
     private Instant date;
-    private String type;
+    private FileType type;
     private String name;
     private String extension;
     private Long size;

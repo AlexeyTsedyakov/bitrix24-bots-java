@@ -343,7 +343,7 @@ class EventTest {
         assertThat(docFile.getId()).isEqualTo(138L);
         assertThat(docFile.getChatId()).isEqualTo(5L);
         assertThat(docFile.getDate()).isEqualTo(Instant.parse("2025-01-15T07:30:00Z"));
-        assertThat(docFile.getType()).isEqualTo("file");
+        assertThat(docFile.getType()).isEqualTo(FileType.FILE);
         assertThat(docFile.getName()).isEqualTo("report.pdf");
         assertThat(docFile.getExtension()).isEqualTo("pdf");
         assertThat(docFile.getSize()).isEqualTo(35341L);
@@ -382,7 +382,7 @@ class EventTest {
         File mediaFile = BitrixJsonMapper.fromJson(mediaFileJson, File.class);
         assertThat(mediaFile).isNotNull();
         assertThat(mediaFile.getId()).isEqualTo(139L);
-        assertThat(mediaFile.getType()).isEqualTo("video");
+        assertThat(mediaFile.getType()).isEqualTo(FileType.VIDEO);
         assertThat(mediaFile.getDuration()).isEqualTo(42);
         assertThat(mediaFile.getImage().isObject()).isTrue();
         assertThat(mediaFile.getImage().get("height").asInt()).isEqualTo(600);
@@ -390,6 +390,19 @@ class EventTest {
         assertThat(mediaFile.getIsTranscribable()).isTrue();
         assertThat(mediaFile.getIsVideoNote()).isTrue();
         assertThat(mediaFile.getIsVoiceNote()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Tests object.FileType enum parsing and serialization")
+    void testFileTypeEnum() {
+        assertThat(FileType.fromString("file")).isEqualTo(FileType.FILE);
+        assertThat(FileType.fromString("IMAGE")).isEqualTo(FileType.IMAGE);
+        assertThat(FileType.fromString("video")).isEqualTo(FileType.VIDEO);
+        assertThat(FileType.fromString("audio")).isEqualTo(FileType.AUDIO);
+        assertThat(FileType.fromString("other")).isEqualTo(FileType.UNKNOWN);
+        assertThat(FileType.fromString("")).isNull();
+        assertThat(BitrixJsonMapper.toJson(FileType.IMAGE)).isEqualTo("\"image\"");
+        assertThat(BitrixJsonMapper.fromJson("\"archive\"", FileType.class)).isEqualTo(FileType.UNKNOWN);
     }
 
     @Test
