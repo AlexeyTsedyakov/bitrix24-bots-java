@@ -2,13 +2,14 @@ package io.github.bitrix24.bots.api.model.object;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.github.bitrix24.bots.api.json.BitrixObjectOrFalseDeserializer;
 import io.github.bitrix24.bots.api.model.common.ChatBackgroundId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.jackson.Jacksonized;
-import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.time.Instant;
 import java.util.List;
@@ -42,9 +43,9 @@ public class Chat {
     private String entityData1;
     private String entityData2;
     private String entityData3;
-    private JsonNode entityLink;
+    private ChatEntityLink entityLink;
     private Long diskFolderId;
-    private JsonNode permissions;
+    private ChatPermissions permissions;
     private Long parentChatId;
     private Long parentMessageId;
     private Boolean isNew;
@@ -61,9 +62,10 @@ public class Chat {
     private Integer messageCount;
     private Integer userCounter;
     private Long unreadId;
-    private JsonNode lastMessageViews;
+    private ChatLastMessageViews lastMessageViews;
     private Long markedId;
 
     @JsonProperty("public")
-    private JsonNode publicSettings;
+    @JsonDeserialize(using = BitrixObjectOrFalseDeserializer.class)
+    private ChatPublicLink publicSettings;
 }

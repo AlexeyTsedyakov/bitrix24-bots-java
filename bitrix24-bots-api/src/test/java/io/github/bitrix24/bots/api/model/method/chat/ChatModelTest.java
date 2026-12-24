@@ -269,6 +269,7 @@ class ChatModelTest {
         assertThat(result.getChat().getMessageCount()).isEqualTo(15);
         assertThat(result.getChat().getUserCounter()).isEqualTo(3);
         assertThat(result.getChat().getRole()).isEqualTo(ChatRole.OWNER);
+        assertThat(result.getChat().getPublicSettings()).isNull();
         assertThat(result.getUsers()).hasSize(1);
         assertThat(result.getUsers().get(0).getId()).isEqualTo(456L);
         assertThat(result.getUsers().get(0).getBot()).isTrue();

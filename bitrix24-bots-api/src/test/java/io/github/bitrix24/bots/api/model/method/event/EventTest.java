@@ -569,9 +569,11 @@ class EventTest {
         assertThat(methodChat.getContainsCollaber()).isFalse();
         assertThat(methodChat.getMuteList()).containsExactly(456L);
         assertThat(methodChat.getEntityType()).isEqualTo("LINES");
-        assertThat(methodChat.getEntityLink().get("type").asString()).isEqualTo("LINES");
+        assertThat(methodChat.getEntityLink()).isNotNull();
+        assertThat(methodChat.getEntityLink().getType()).isEqualTo("LINES");
         assertThat(methodChat.getDiskFolderId()).isEqualTo(42L);
-        assertThat(methodChat.getPermissions().get("manageSettings").asString()).isEqualTo("owner");
+        assertThat(methodChat.getPermissions()).isNotNull();
+        assertThat(methodChat.getPermissions().getManageSettings()).isEqualTo(ChatRole.OWNER);
         assertThat(methodChat.getParentChatId()).isEqualTo(3L);
         assertThat(methodChat.getParentMessageId()).isEqualTo(100L);
         assertThat(methodChat.getIsNew()).isFalse();
@@ -586,9 +588,14 @@ class EventTest {
         assertThat(methodChat.getMessageCount()).isEqualTo(15);
         assertThat(methodChat.getUserCounter()).isEqualTo(3);
         assertThat(methodChat.getUnreadId()).isEqualTo(0L);
-        assertThat(methodChat.getLastMessageViews().get("messageId").asLong()).isEqualTo(789L);
+        assertThat(methodChat.getLastMessageViews()).isNotNull();
+        assertThat(methodChat.getLastMessageViews().getMessageId()).isEqualTo(789L);
+        assertThat(methodChat.getLastMessageViews().getFirstViewers()).isEmpty();
+        assertThat(methodChat.getLastMessageViews().getCountOfViewers()).isEqualTo(0);
         assertThat(methodChat.getMarkedId()).isEqualTo(780L);
-        assertThat(methodChat.getPublicSettings().get("code").asString()).isEqualTo("abc");
+        assertThat(methodChat.getPublicSettings()).isNotNull();
+        assertThat(methodChat.getPublicSettings().getCode()).isEqualTo("abc");
+        assertThat(methodChat.getPublicSettings().getLink()).isEqualTo("https://example.bitrix24.ru/online/abc");
 
         String webhookChatJson = """
                 {
@@ -607,8 +614,7 @@ class EventTest {
         assertThat(webhookChat.getTextFieldEnabled()).isTrue();
         assertThat(webhookChat.getHasManageCapability()).isFalse();
         assertThat(webhookChat.getCanHaveThreads()).isTrue();
-        assertThat(webhookChat.getPublicSettings().isString()).isTrue();
-        assertThat(webhookChat.getPublicSettings().asString()).isEmpty();
+        assertThat(webhookChat.getPublicSettings()).isNull();
     }
 
     @Test
