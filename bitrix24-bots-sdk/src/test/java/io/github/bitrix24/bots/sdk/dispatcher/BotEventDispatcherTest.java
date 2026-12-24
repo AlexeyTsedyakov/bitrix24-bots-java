@@ -272,8 +272,10 @@ class BotEventDispatcherTest {
         assertThat(event.getData().getUser().getExtranet()).isFalse();
         assertThat(event.getData().getUser().getBot()).isFalse();
         assertThat(event.getData().getUser().getConnector()).isFalse();
-        assertThat(event.getData().getUser().getIdle()).isFalse();
-        assertThat(event.getData().getUser().getAbsent()).isFalse();
+        assertThat(event.getData().getUser().getIdle()).isNull();
+        assertThat(event.getData().getUser().isIdle()).isFalse();
+        assertThat(event.getData().getUser().getAbsent()).isNull();
+        assertThat(event.getData().getUser().isAbsent()).isFalse();
         assertThat(event.getData().getUser().getDepartments()).containsExactly(1L, 5L);
     }
 

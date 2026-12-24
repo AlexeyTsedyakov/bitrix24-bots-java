@@ -1,5 +1,6 @@
 package io.github.bitrix24.bots.api.model.object;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -37,11 +38,11 @@ public class User {
     private Boolean connector;
     private String externalAuthId;
     private String status;
-    private Boolean idle;
+    private Instant idle;
     private Instant lastActivityDate;
     private Instant mobileLastDate;
     private Instant desktopLastDate;
-    private Boolean absent;
+    private Instant absent;
     private List<Long> departments;
     private JsonNode phones;
     private String type;
@@ -49,4 +50,14 @@ public class User {
     private Boolean intranetUser;
     private String website;
     private String email;
+
+    @JsonIgnore
+    public boolean isIdle() {
+        return idle != null;
+    }
+
+    @JsonIgnore
+    public boolean isAbsent() {
+        return absent != null;
+    }
 }
