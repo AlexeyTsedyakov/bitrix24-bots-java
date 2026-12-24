@@ -1,5 +1,6 @@
 package io.github.bitrix24.bots.api.model.method.message.attach;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -117,6 +118,19 @@ public class Attach {
 
     public Attach addDelimiter(Integer size, String color) {
         return addDelimiter(AttachDelimiter.of(size, color));
+    }
+
+    @JsonIgnore
+    public boolean isEmpty() {
+        return id == null
+                && colorToken == null
+                && color == null
+                && description == null
+                && (blocks == null || blocks.isEmpty());
+    }
+
+    public static Attach empty() {
+        return new Attach();
     }
 
     public static Attach ofMessage(String message) {

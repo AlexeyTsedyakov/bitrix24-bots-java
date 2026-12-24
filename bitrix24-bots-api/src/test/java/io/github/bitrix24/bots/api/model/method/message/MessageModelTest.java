@@ -204,6 +204,14 @@ class MessageModelTest {
                 .contains("\"message\":\"Cleared keyboard\"")
                 .contains("\"keyboard\":\"N\"");
 
+        UpdateMessageFields removeAttach = UpdateMessageFields.builder()
+                .message("Cleared attach")
+                .attach(Attach.empty())
+                .build();
+        assertThat(BitrixJsonMapper.toJson(removeAttach))
+                .contains("\"message\":\"Cleared attach\"")
+                .contains("\"attach\":\"\"");
+
         UpdateMessageFields factoryFields = UpdateMessageFields.of("Updated text");
         assertThat(factoryFields.getMessage()).isEqualTo("Updated text");
         assertThat(factoryFields.getAttach()).isNull();
@@ -211,6 +219,7 @@ class MessageModelTest {
         assertThat(factoryFields.getUrlPreview()).isNull();
         assertThat(BitrixJsonMapper.toJson(factoryFields))
                 .contains("\"message\":\"Updated text\"")
+                .doesNotContain("\"attach\"")
                 .doesNotContain("\"keyboard\"");
     }
 

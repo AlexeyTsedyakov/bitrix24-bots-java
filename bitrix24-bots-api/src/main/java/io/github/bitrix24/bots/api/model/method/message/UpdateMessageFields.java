@@ -2,6 +2,7 @@ package io.github.bitrix24.bots.api.model.method.message;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.github.bitrix24.bots.api.json.AttachUpdateSerializer;
 import io.github.bitrix24.bots.api.json.KeyboardUpdateSerializer;
 import io.github.bitrix24.bots.api.model.common.BitrixFlag;
 import io.github.bitrix24.bots.api.model.method.message.attach.Attach;
@@ -26,6 +27,8 @@ import tools.jackson.databind.annotation.JsonSerialize;
 public class UpdateMessageFields {
 
     private String message;
+
+    @JsonSerialize(using = AttachUpdateSerializer.class)
     private Attach attach;
 
     @JsonSerialize(using = KeyboardUpdateSerializer.class)
