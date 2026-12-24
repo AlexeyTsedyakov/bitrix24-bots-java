@@ -32,6 +32,15 @@ public interface CommandApi {
     }
 
     /**
+     * Lists all slash commands registered for the bot via {@code imbot.v2.Command.list}.
+     */
+    BitrixResponse<CommandListResult> list(CommandListRequest request);
+
+    default BitrixResponse<CommandListResult> list() {
+        return list(CommandListRequest.builder().build());
+    }
+
+    /**
      * Unregisters/deletes a slash command via {@code imbot.v2.Command.unregister}.
      */
     BitrixResponse<BooleanResult> unregister(CommandUnregisterRequest request);

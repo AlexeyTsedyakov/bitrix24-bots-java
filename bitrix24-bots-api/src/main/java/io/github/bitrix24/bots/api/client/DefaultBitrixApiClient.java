@@ -398,6 +398,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         }
 
         @Override
+        public BitrixResponse<CommandListResult> list(CommandListRequest request) {
+            return callMethod("imbot.v2.Command.list", request, CommandListResult.class);
+        }
+
+        @Override
         public BitrixResponse<BooleanResult> unregister(CommandUnregisterRequest request) {
             return callMethod("imbot.v2.Command.unregister", request, BooleanResult.class);
         }

@@ -1034,6 +1034,65 @@ class BitrixApiClientTest {
     }
 
     @Test
+    @DisplayName("Should list bot commands via imbot.v2.Command.list")
+    void testCommandList() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": {
+                        "commands": [
+                            {
+                                "id": 42,
+                                "botId": 456,
+                                "command": "/help",
+                                "title": "Показать помощь",
+                                "params": "текст запроса",
+                                "common": false,
+                                "hidden": false,
+                                "extranetSupport": false,
+                                "category": "My Bot",
+                                "context": ""
+                            }
+                        ]
+                    },
+                    "time": {
+                        "start": 1728626400.123,
+                        "finish": 1728626400.234,
+                        "duration": 0.111,
+                        "processing": 0.045,
+                        "date_start": "2024-10-11T10:00:00+03:00",
+                        "date_finish": "2024-10-11T10:00:00+03:00"
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<CommandListResult> response = client.command().list();
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getTime()).isNotNull();
+        CommandListResult result = response.getResultOrThrow();
+        assertThat(result.getCommands()).hasSize(1);
+        var command = result.getCommands().get(0);
+        assertThat(command.getId()).isEqualTo("42");
+        assertThat(command.getBotId()).isEqualTo(456L);
+        assertThat(command.getCommand()).isEqualTo("/help");
+        assertThat(command.getTitle()).isEqualTo("Показать помощь");
+        assertThat(command.getParams()).isEqualTo("текст запроса");
+        assertThat(command.getCategory()).isEqualTo("My Bot");
+        assertThat(command.getContext()).isEmpty();
+        assertThat(command.getCommon()).isFalse();
+        assertThat(command.getHidden()).isFalse();
+        assertThat(command.getExtranetSupport()).isFalse();
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Command.list");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"my_bot_token\"");
+    }
+
+    @Test
     @DisplayName("Should poll event queue via imbot.v2.Event.get")
     void testEventGet() throws InterruptedException {
         String jsonResponse = """

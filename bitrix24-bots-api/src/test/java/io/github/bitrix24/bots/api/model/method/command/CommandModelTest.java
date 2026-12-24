@@ -318,4 +318,63 @@ class CommandModelTest {
         assertThat(result.getCommand().getHidden()).isFalse();
         assertThat(result.getCommand().getExtranetSupport()).isFalse();
     }
+
+    @Test
+    @DisplayName("Tests method.command.CommandListRequest serialization, empty payload, and botToken masking")
+    void testCommandListRequestSerialization() {
+        CommandListRequest request = CommandListRequest.builder()
+                .botId(456L)
+                .botToken("secret_bot_token")
+                .build();
+
+        assertThat(request.toString()).doesNotContain("secret_bot_token");
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"botId\":456")
+                .contains("\"botToken\":\"secret_bot_token\"");
+
+        CommandListRequest deserialized = BitrixJsonMapper.fromJson(json, CommandListRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+
+        assertThat(BitrixJsonMapper.toJson(CommandListRequest.builder().build())).isEqualTo("{}");
+    }
+
+    @Test
+    @DisplayName("Tests method.command.CommandListResult deserialization against imbot.v2.Command.list example")
+    void testCommandListResultDeserialization() {
+        String json = """
+                {
+                    "commands": [
+                        {
+                            "id": 42,
+                            "botId": 456,
+                            "command": "/help",
+                            "title": "Показать помощь",
+                            "params": "текст запроса",
+                            "common": false,
+                            "hidden": false,
+                            "extranetSupport": false,
+                            "category": "My Bot",
+                            "context": ""
+                        }
+                    ]
+                }
+                """;
+
+        CommandListResult result = BitrixJsonMapper.fromJson(json, CommandListResult.class);
+        assertThat(result).isNotNull();
+        assertThat(result.getCommands()).hasSize(1);
+        var command = result.getCommands().get(0);
+        assertThat(command.getId()).isEqualTo("42");
+        assertThat(command.getBotId()).isEqualTo(456L);
+        assertThat(command.getCommand()).isEqualTo("/help");
+        assertThat(command.getTitle()).isEqualTo("Показать помощь");
+        assertThat(command.getParams()).isEqualTo("текст запроса");
+        assertThat(command.getCommon()).isFalse();
+        assertThat(command.getHidden()).isFalse();
+        assertThat(command.getExtranetSupport()).isFalse();
+        assertThat(command.getCategory()).isEqualTo("My Bot");
+        assertThat(command.getContext()).isEmpty();
+    }
 }
