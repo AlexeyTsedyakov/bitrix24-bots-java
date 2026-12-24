@@ -72,7 +72,7 @@ class BotModelTest {
         assertThat(result.getBot()).isNotNull();
         assertThat(result.getBot().getId()).isEqualTo(456L);
         assertThat(result.getBot().getCode()).isEqualTo("support_bot");
-        assertThat(result.getBot().getType()).isEqualTo("bot");
+        assertThat(result.getBot().getType()).isEqualTo(BotType.BOT);
         assertThat(result.getBot().getIsReactionsEnabled()).isTrue();
         assertThat(result.getBot().getEventMode()).isEqualTo("fetch");
         assertThat(result.getBot().getCountMessage()).isEqualTo(150);
@@ -185,7 +185,7 @@ class BotModelTest {
                 .code("support_bot")
                 .botToken("secret_bot_token")
                 .properties(BotProperties.builder().name("Support Bot").workPosition("AI Assistant").build())
-                .type("bot")
+                .type(BotType.BOT)
                 .eventMode("webhook")
                 .webhookUrl("https://example.com/webhook")
                 .isHidden(false)
@@ -220,7 +220,7 @@ class BotModelTest {
                 .code("support_bot")
                 .botToken("my_bot_token")
                 .properties(BotProperties.builder().name("Support Bot").workPosition("AI Assistant").build())
-                .type("bot")
+                .type(BotType.BOT)
                 .eventMode("fetch")
                 .build();
 
@@ -423,5 +423,14 @@ class BotModelTest {
         BotUnregisterRequest factoryRequest = BotUnregisterRequest.of(456L);
         assertThat(factoryRequest.getBotId()).isEqualTo(456L);
         assertThat(factoryRequest.getBotToken()).isNull();
+    }
+
+    @Test
+    @DisplayName("Tests method.bot.BotType serialization and unknown fallback")
+    void testBotTypeEnum() {
+        assertThat(BitrixJsonMapper.toJson(BotType.SUPERVISOR)).isEqualTo("\"supervisor\"");
+        assertThat(BitrixJsonMapper.fromJson("\"openline\"", BotType.class)).isEqualTo(BotType.OPENLINE);
+        assertThat(BitrixJsonMapper.fromJson("\"future_type\"", BotType.class)).isEqualTo(BotType.UNKNOWN);
+        assertThat(BitrixJsonMapper.fromJson("\"\"", BotType.class)).isNull();
     }
 }

@@ -23,7 +23,7 @@ public class BotRegisterFields {
     @ToString.Exclude
     private String botToken;
     private BotProperties properties;
-    private String type;
+    private BotType type;
     private String eventMode;
     private String webhookUrl;
     private Boolean isHidden;

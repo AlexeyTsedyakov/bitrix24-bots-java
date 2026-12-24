@@ -42,7 +42,7 @@ class BitrixBotIntegrationTest {
         BotRegisterRequest registerReq = BotRegisterRequest.builder()
                 .fields(BotRegisterFields.builder()
                         .code("integration_test_bot")
-                        .type("bot")
+                        .type(BotType.BOT)
                         .eventMode("webhook")
                         .botToken("secret_bot_token_123")
                         .build())

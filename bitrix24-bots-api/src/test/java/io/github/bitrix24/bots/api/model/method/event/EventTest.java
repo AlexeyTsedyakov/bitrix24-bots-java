@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.method.event;
 
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
+import io.github.bitrix24.bots.api.model.method.bot.BotType;
 import io.github.bitrix24.bots.api.model.object.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -661,7 +662,7 @@ class EventTest {
         assertThat(extendedBot).isNotNull();
         assertThat(extendedBot.getId()).isEqualTo(456L);
         assertThat(extendedBot.getCode()).isEqualTo("support_bot");
-        assertThat(extendedBot.getType()).isEqualTo("bot");
+        assertThat(extendedBot.getType()).isEqualTo(BotType.BOT);
         assertThat(extendedBot.getIsHidden()).isFalse();
         assertThat(extendedBot.getIsSupportOpenline()).isTrue();
         assertThat(extendedBot.getIsReactionsEnabled()).isTrue();
@@ -692,7 +693,7 @@ class EventTest {
         assertThat(briefBot).isNotNull();
         assertThat(briefBot.getId()).isEqualTo(457L);
         assertThat(briefBot.getCode()).isEqualTo("public_bot");
-        assertThat(briefBot.getType()).isEqualTo("openline");
+        assertThat(briefBot.getType()).isEqualTo(BotType.OPENLINE);
         assertThat(briefBot.getIsHidden()).isTrue();
         assertThat(briefBot.getIsSupportOpenline()).isFalse();
         assertThat(briefBot.getIsReactionsEnabled()).isFalse();

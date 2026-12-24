@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.object;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.github.bitrix24.bots.api.model.method.bot.BotType;
 import io.github.bitrix24.bots.api.model.method.event.Auth;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,7 +22,7 @@ public class Bot {
 
     private Long id;
     private String code;
-    private String type;
+    private BotType type;
     private Boolean isHidden;
     private Boolean isSupportOpenline;
     private Boolean isReactionsEnabled;
