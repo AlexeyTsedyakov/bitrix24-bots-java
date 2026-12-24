@@ -92,7 +92,7 @@ class BotModelTest {
     void testBotListRequestSerialization() {
         BotListRequest request = BotListRequest.builder()
                 .botToken("secret_bot_token")
-                .filter(java.util.Map.of("type", "bot"))
+                .filter(BotListFilter.ofType(BotType.BOT))
                 .limit(10)
                 .offset(20)
                 .build();
@@ -106,10 +106,13 @@ class BotModelTest {
                 .contains("\"limit\":10")
                 .contains("\"offset\":20");
 
-        BotListRequest filtered = BotListRequest.ofFilter(java.util.Map.of("type", "supervisor"));
-        assertThat(filtered.getFilter()).containsEntry("type", "supervisor");
+        BotListRequest filtered = BotListRequest.ofFilter(BotListFilter.ofType(BotType.SUPERVISOR));
+        assertThat(filtered.getFilter()).isEqualTo(BotListFilter.ofType(BotType.SUPERVISOR));
         assertThat(filtered.getLimit()).isNull();
         assertThat(filtered.getOffset()).isNull();
+
+        BotListRequest byType = BotListRequest.ofType(BotType.OPENLINE);
+        assertThat(byType.getFilter().getType()).isEqualTo(BotType.OPENLINE);
     }
 
     @Test

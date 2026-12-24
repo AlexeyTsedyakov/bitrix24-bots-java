@@ -4,8 +4,6 @@ import io.github.bitrix24.bots.api.model.common.BitrixResponse;
 import io.github.bitrix24.bots.api.model.common.BooleanResult;
 import io.github.bitrix24.bots.api.model.method.bot.*;
 
-import java.util.Map;
-
 /**
  * Client interface for {@code imbot.v2.Bot.*} methods.
  */
@@ -51,8 +49,12 @@ public interface BotApi {
         return list(BotListRequest.builder().build());
     }
 
-    default BitrixResponse<BotListResult> list(Map<String, Object> filter) {
+    default BitrixResponse<BotListResult> list(BotListFilter filter) {
         return list(BotListRequest.ofFilter(filter));
+    }
+
+    default BitrixResponse<BotListResult> list(BotType type) {
+        return list(BotListRequest.ofType(type));
     }
 
     /**

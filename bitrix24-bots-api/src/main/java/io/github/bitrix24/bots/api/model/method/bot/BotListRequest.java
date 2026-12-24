@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.extern.jackson.Jacksonized;
 
-import java.util.Map;
-
 /**
  * Request payload for {@code imbot.v2.Bot.list}.
  */
@@ -23,11 +21,15 @@ public class BotListRequest {
 
     @ToString.Exclude
     private String botToken;
-    private Map<String, Object> filter;
+    private BotListFilter filter;
     private Integer limit;
     private Integer offset;
 
-    public static BotListRequest ofFilter(Map<String, Object> filter) {
+    public static BotListRequest ofFilter(BotListFilter filter) {
         return BotListRequest.builder().filter(filter).build();
+    }
+
+    public static BotListRequest ofType(BotType type) {
+        return ofFilter(BotListFilter.ofType(type));
     }
 }
