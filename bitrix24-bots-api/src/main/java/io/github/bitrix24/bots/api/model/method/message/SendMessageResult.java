@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.jackson.Jacksonized;
 
+import java.util.Map;
+
 /**
  * Result payload returned by {@code imbot.v2.Chat.Message.send}.
  */
@@ -19,7 +21,7 @@ import lombok.extern.jackson.Jacksonized;
 public class SendMessageResult {
 
     private Long id;
-    private Object uuidMap;
-    private Object failureMap;
-    private Object legacyFailureMap;
+    private Map<String, Long> uuidMap;
+    private Map<String, String> failureMap;
+    private Map<String, String> legacyFailureMap;
 }

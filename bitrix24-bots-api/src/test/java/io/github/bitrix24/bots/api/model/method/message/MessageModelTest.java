@@ -12,8 +12,10 @@ import io.github.bitrix24.bots.api.model.method.message.keyboard.KeyboardButtonT
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -70,13 +72,38 @@ class MessageModelTest {
         SendMessageFields withForwardArrayAndEmptyKeyboard = SendMessageFields.builder()
                 .message("Forwarded")
                 .keyboard(new Keyboard())
-                .forwardIds(List.of(301L, 302L))
+                .forwardIdList(List.of(301L, 302L))
                 .build();
         String arrayJson = BitrixJsonMapper.toJson(withForwardArrayAndEmptyKeyboard);
         assertThat(arrayJson)
                 .contains("\"message\":\"Forwarded\"")
                 .contains("\"forwardIds\":[301,302]")
                 .doesNotContain("\"keyboard\"");
+
+        SendMessageFields withForwardMap = SendMessageFields.builder()
+                .message("Forwarded map")
+                .forwardIdMap(Map.of("uuid-1", 401L))
+                .build();
+        assertThat(BitrixJsonMapper.toJson(withForwardMap))
+                .contains("\"forwardIds\":{\"uuid-1\":401}");
+
+        List<Long> tooManyIds = LongStream.rangeClosed(1, SendMessageFields.MAX_FORWARD_IDS + 1)
+                .boxed()
+                .toList();
+        assertThatThrownBy(() -> SendMessageFields.builder()
+                .message("Too many")
+                .forwardIdList(tooManyIds)
+                .build())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("100");
+
+        Map<String, Long> tooManyMap = new LinkedHashMap<>();
+        for (int i = 0; i <= SendMessageFields.MAX_FORWARD_IDS; i++) {
+            tooManyMap.put("uuid-" + i, (long) i);
+        }
+        assertThatThrownBy(() -> SendMessageFields.of("Too many").forwardIdMap(tooManyMap))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("100");
 
         SendMessageFields factoryFields = SendMessageFields.of("Quick message");
         assertThat(factoryFields.getMessage()).isEqualTo("Quick message");
@@ -137,8 +164,8 @@ class MessageModelTest {
         SendMessageResult simpleResult = BitrixJsonMapper.fromJson(simpleJson, SendMessageResult.class);
         assertThat(simpleResult).isNotNull();
         assertThat(simpleResult.getId()).isEqualTo(789L);
-        assertThat(simpleResult.getUuidMap()).isEqualTo(List.of());
-        assertThat(simpleResult.getFailureMap()).isEqualTo(List.of());
+        assertThat(simpleResult.getUuidMap()).isEmpty();
+        assertThat(simpleResult.getFailureMap()).isEmpty();
         assertThat(simpleResult.getLegacyFailureMap()).isNull();
 
         String forwardJson = """
@@ -159,7 +186,7 @@ class MessageModelTest {
         SendMessageResult forwardResult = BitrixJsonMapper.fromJson(forwardJson, SendMessageResult.class);
         assertThat(forwardResult).isNotNull();
         assertThat(forwardResult.getId()).isNull();
-        assertThat(forwardResult.getUuidMap()).isEqualTo(Map.of("uuid-1", 790));
+        assertThat(forwardResult.getUuidMap()).isEqualTo(Map.of("uuid-1", 790L));
         assertThat(forwardResult.getFailureMap()).isEqualTo(Map.of("uuid-2", "MESSAGE_NOT_FOUND"));
         assertThat(forwardResult.getLegacyFailureMap()).isEqualTo(Map.of("305", "ACCESS_DENIED"));
     }
