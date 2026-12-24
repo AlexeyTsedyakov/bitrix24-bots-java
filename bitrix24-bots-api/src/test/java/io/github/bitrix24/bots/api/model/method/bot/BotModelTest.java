@@ -2,6 +2,7 @@ package io.github.bitrix24.bots.api.model.method.bot;
 
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
 import io.github.bitrix24.bots.api.model.common.ChatBackgroundId;
+import io.github.bitrix24.bots.api.model.method.chat.ChatColor;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -163,7 +164,7 @@ class BotModelTest {
                 .name("Support Bot")
                 .lastName("Assistant")
                 .workPosition("AI Assistant")
-                .color("AQUA")
+                .color(ChatColor.AQUA)
                 .gender("M")
                 .avatar("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
                 .build();
@@ -173,7 +174,7 @@ class BotModelTest {
                 .contains("\"name\":\"Support Bot\"")
                 .contains("\"lastName\":\"Assistant\"")
                 .contains("\"workPosition\":\"AI Assistant\"")
-                .contains("\"color\":\"AQUA\"")
+                .contains("\"color\":\"aqua\"")
                 .contains("\"gender\":\"M\"")
                 .contains("\"avatar\":\"iVBORw0KGgo");
 
