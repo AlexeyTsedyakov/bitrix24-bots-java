@@ -6,7 +6,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.jackson.Jacksonized;
 
 /**
  * Public link settings of a Bitrix24 {@link Chat}.
@@ -15,7 +14,6 @@ import lombok.extern.jackson.Jacksonized;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Jacksonized
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ChatPublicLink {

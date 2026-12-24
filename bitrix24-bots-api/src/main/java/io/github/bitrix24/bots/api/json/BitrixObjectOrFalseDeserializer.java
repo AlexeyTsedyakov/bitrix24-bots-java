@@ -9,9 +9,9 @@ import tools.jackson.databind.JavaType;
 import tools.jackson.databind.ValueDeserializer;
 
 /**
- * Custom Jackson deserializer for Bitrix24 object fields that may arrive as {@code false},
- * {@code "0"}, {@code "false"}, empty string {@code ""}, empty array {@code []}, or {@code null}
- * instead of a JSON object.
+ * Custom Jackson deserializer for Bitrix24 {@code object | false} fields (such as {@code File.image}
+ * and {@code User.phones}) that may arrive as {@code false}, {@code "0"}, {@code "false"}, webhook
+ * empty string {@code ""}, or {@code null} instead of a JSON object.
  */
 public class BitrixObjectOrFalseDeserializer extends ValueDeserializer<Object> {
 
@@ -48,12 +48,6 @@ public class BitrixObjectOrFalseDeserializer extends ValueDeserializer<Object> {
                 return null;
             }
             return ctxt.handleUnexpectedToken(targetClass(), p);
-        }
-        if (token == JsonToken.START_ARRAY) {
-            if (p.nextToken() == JsonToken.END_ARRAY) {
-                return null;
-            }
-            return ctxt.handleUnexpectedToken(targetType != null ? targetType : ctxt.constructType(Object.class), p);
         }
         if (token == JsonToken.START_OBJECT) {
             ValueDeserializer<Object> deserializer = delegate != null

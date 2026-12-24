@@ -3,14 +3,12 @@ package io.github.bitrix24.bots.api.model.object;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.github.bitrix24.bots.api.json.BitrixObjectOrFalseDeserializer;
 import io.github.bitrix24.bots.api.model.common.ChatBackgroundId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.jackson.Jacksonized;
-import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.time.Instant;
 import java.util.List;
@@ -68,6 +66,5 @@ public class Chat {
     private Long markedId;
 
     @JsonProperty("public")
-    @JsonDeserialize(using = BitrixObjectOrFalseDeserializer.class)
     private ChatPublicLink publicSettings;
 }
