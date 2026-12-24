@@ -460,5 +460,10 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         public BitrixResponse<Boolean> subscribeEvents() {
             return callMethod("im.v2.Event.subscribe", null, Boolean.class);
         }
+
+        @Override
+        public BitrixResponse<Boolean> unsubscribeEvents() {
+            return callMethod("im.v2.Event.unsubscribe", null, Boolean.class);
+        }
     }
 }

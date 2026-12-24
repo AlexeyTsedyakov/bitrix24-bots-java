@@ -11,4 +11,9 @@ public interface ImApi {
      * Subscribes the current user to chat event recording via {@code im.v2.Event.subscribe}.
      */
     BitrixResponse<Boolean> subscribeEvents();
+
+    /**
+     * Unsubscribes the current user from chat event recording and clears queued events via {@code im.v2.Event.unsubscribe}.
+     */
+    BitrixResponse<Boolean> unsubscribeEvents();
 }

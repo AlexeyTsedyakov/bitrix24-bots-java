@@ -1354,4 +1354,33 @@ class BitrixApiClientTest {
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/im.v2.Event.subscribe");
         assertThat(req.getBody().readUtf8()).isEqualTo("{}");
     }
+
+    @Test
+    @DisplayName("Should unsubscribe from user chat events without injecting botId or botToken via im.v2.Event.unsubscribe")
+    void testImEventUnsubscribe() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": true,
+                    "time": {
+                        "start": 1728630000.123,
+                        "finish": 1728630000.234,
+                        "duration": 0.111,
+                        "processing": 0.045,
+                        "date_start": "2024-10-11T10:00:00+03:00",
+                        "date_finish": "2024-10-11T10:00:00+03:00"
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<Boolean> response = client.im().unsubscribeEvents();
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getTime()).isNotNull();
+        assertThat(response.getResultOrThrow()).isTrue();
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/im.v2.Event.unsubscribe");
+        assertThat(req.getBody().readUtf8()).isEqualTo("{}");
+    }
 }
