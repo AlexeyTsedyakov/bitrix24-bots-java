@@ -11,7 +11,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Result payload returned by {@code imbot.v2.Event.get}.
+ * Result payload returned by {@code imbot.v2.Event.get} and {@code im.v2.Event.get}.
  */
 @Data
 @Builder

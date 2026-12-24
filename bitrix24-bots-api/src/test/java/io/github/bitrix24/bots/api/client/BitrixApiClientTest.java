@@ -1383,4 +1383,82 @@ class BitrixApiClientTest {
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/im.v2.Event.unsubscribe");
         assertThat(req.getBody().readUtf8()).isEqualTo("{}");
     }
+
+    @Test
+    @DisplayName("Should poll user messenger events without injecting botId or botToken via im.v2.Event.get")
+    void testImEventGet() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": {
+                        "events": [
+                            {
+                                "eventId": 2001,
+                                "type": "ONIMV2MESSAGEADD",
+                                "date": "2024-10-11T09:58:12+03:00",
+                                "data": {
+                                    "message": {
+                                        "id": 189,
+                                        "chatId": 19,
+                                        "authorId": 129,
+                                        "date": "2024-10-11T09:58:12+03:00",
+                                        "text": "Добрый день! Когда будет готов отчет?",
+                                        "isSystem": false,
+                                        "params": []
+                                    },
+                                    "chat": {
+                                        "id": 19,
+                                        "dialogId": "129",
+                                        "type": "private",
+                                        "name": ""
+                                    },
+                                    "user": {
+                                        "id": 129,
+                                        "name": "Мария Иванова",
+                                        "bot": false
+                                    },
+                                    "language": "ru",
+                                    "additionalMessages": []
+                                }
+                            }
+                        ],
+                        "nextOffset": 2002,
+                        "hasMore": false
+                    },
+                    "time": {
+                        "start": 1728630000.123,
+                        "finish": 1728630000.234,
+                        "duration": 0.111,
+                        "processing": 0.045,
+                        "date_start": "2024-10-11T10:00:00+03:00",
+                        "date_finish": "2024-10-11T10:00:00+03:00"
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<EventGetResult> response = client.im().getEvents(2000L, 50);
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getTime()).isNotNull();
+        EventGetResult result = response.getResultOrThrow();
+        assertThat(result.getNextOffset()).isEqualTo(2002L);
+        assertThat(result.getHasMore()).isFalse();
+        assertThat(result.getEvents()).hasSize(1);
+        var event = result.getEvents().get(0);
+        assertThat(event.getEventId()).isEqualTo(2001L);
+        assertThat(event.getType()).isEqualTo(EventType.ONIMV2MESSAGEADD);
+        assertThat(event.getMessageText()).isEqualTo("Добрый день! Когда будет готов отчет?");
+        assertThat(event.getDialogId()).isEqualTo("129");
+        assertThat(event.getUserName()).isEqualTo("Мария Иванова");
+        assertThat(event.getData().getLanguage()).isEqualTo("ru");
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/im.v2.Event.get");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"offset\":2000")
+                .contains("\"limit\":50")
+                .doesNotContain("botId")
+                .doesNotContain("botToken");
+    }
 }

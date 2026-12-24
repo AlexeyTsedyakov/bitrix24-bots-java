@@ -17,6 +17,7 @@ import io.github.bitrix24.bots.api.model.method.file.FileDownloadRequest;
 import io.github.bitrix24.bots.api.model.method.file.FileDownloadResult;
 import io.github.bitrix24.bots.api.model.method.file.FileUploadRequest;
 import io.github.bitrix24.bots.api.model.method.file.FileUploadResult;
+import io.github.bitrix24.bots.api.model.method.im.*;
 import io.github.bitrix24.bots.api.model.method.message.*;
 import io.github.bitrix24.bots.api.model.method.revision.RevisionGetResult;
 import io.github.bitrix24.bots.api.model.object.User;
@@ -464,6 +465,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         @Override
         public BitrixResponse<Boolean> unsubscribeEvents() {
             return callMethod("im.v2.Event.unsubscribe", null, Boolean.class);
+        }
+
+        @Override
+        public BitrixResponse<EventGetResult> getEvents(ImEventGetRequest request) {
+            return callMethod("im.v2.Event.get", request, EventGetResult.class);
         }
     }
 }
