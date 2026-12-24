@@ -450,7 +450,7 @@ class EventTest {
         assertThat(listCommand.getCommand()).isEqualTo("/help");
         assertThat(listCommand.getCategory()).isEqualTo("Support Bot");
         assertThat(listCommand.getCommon()).isFalse();
-        assertThat(listCommand.getContext()).isEmpty();
+        assertThat(listCommand.getContext()).isNull();
         assertThat(listCommand.getTitle()).isEqualTo("Показать помощь");
         assertThat(listCommand.getParams()).isEqualTo("запрос");
         assertThat(listCommand.getExtranet()).isTrue();
@@ -490,7 +490,20 @@ class EventTest {
         assertThat(eventCommand.getId()).isEqualTo("78");
         assertThat(eventCommand.getCommand()).isEqualTo("/help");
         assertThat(eventCommand.getParams()).isEqualTo("topic");
-        assertThat(eventCommand.getContext()).isEqualTo("textarea");
+        assertThat(eventCommand.getContext()).isEqualTo(CommandContext.TEXTAREA);
+    }
+
+    @Test
+    @DisplayName("Tests object.CommandContext enum parsing and serialization")
+    void testCommandContextEnum() {
+        assertThat(CommandContext.fromString("textarea")).isEqualTo(CommandContext.TEXTAREA);
+        assertThat(CommandContext.fromString("KEYBOARD")).isEqualTo(CommandContext.KEYBOARD);
+        assertThat(CommandContext.fromString("menu")).isEqualTo(CommandContext.MENU);
+        assertThat(CommandContext.fromString("other")).isEqualTo(CommandContext.UNKNOWN);
+        assertThat(CommandContext.fromString("")).isNull();
+        assertThat(CommandContext.fromString(null)).isNull();
+        assertThat(BitrixJsonMapper.toJson(CommandContext.KEYBOARD)).isEqualTo("\"keyboard\"");
+        assertThat(BitrixJsonMapper.fromJson("\"toolbar\"", CommandContext.class)).isEqualTo(CommandContext.UNKNOWN);
     }
 
     @Test

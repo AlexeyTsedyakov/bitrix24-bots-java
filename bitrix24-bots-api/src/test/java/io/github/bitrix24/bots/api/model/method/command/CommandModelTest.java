@@ -375,6 +375,6 @@ class CommandModelTest {
         assertThat(command.getHidden()).isFalse();
         assertThat(command.getExtranetSupport()).isFalse();
         assertThat(command.getCategory()).isEqualTo("My Bot");
-        assertThat(command.getContext()).isEmpty();
+        assertThat(command.getContext()).isNull();
     }
 }

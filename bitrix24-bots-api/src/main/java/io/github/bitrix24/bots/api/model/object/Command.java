@@ -30,7 +30,7 @@ public class Command {
 
     // Additional fields (ONIMBOTV2COMMANDADD event and imbot.v2.Command.list)
     private String params;
-    private String context;
+    private CommandContext context;
 
     // Additional fields (only in imbot.v2.Command.list)
     private String category;

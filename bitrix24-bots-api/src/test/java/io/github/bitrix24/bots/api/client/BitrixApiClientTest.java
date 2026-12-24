@@ -1080,7 +1080,7 @@ class BitrixApiClientTest {
         assertThat(command.getTitle()).isEqualTo("Показать помощь");
         assertThat(command.getParams()).isEqualTo("текст запроса");
         assertThat(command.getCategory()).isEqualTo("My Bot");
-        assertThat(command.getContext()).isEmpty();
+        assertThat(command.getContext()).isNull();
         assertThat(command.getCommon()).isFalse();
         assertThat(command.getHidden()).isFalse();
         assertThat(command.getExtranetSupport()).isFalse();
