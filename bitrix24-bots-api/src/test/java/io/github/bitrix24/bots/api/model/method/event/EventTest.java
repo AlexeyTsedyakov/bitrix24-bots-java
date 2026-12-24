@@ -348,9 +348,7 @@ class EventTest {
         assertThat(docFile.getExtension()).isEqualTo("pdf");
         assertThat(docFile.getSize()).isEqualTo(35341L);
         assertThat(docFile.getDuration()).isNull();
-        assertThat(docFile.getImage()).isNotNull();
-        assertThat(docFile.getImage().isBoolean()).isTrue();
-        assertThat(docFile.getImage().asBoolean()).isFalse();
+        assertThat(docFile.getImage()).isNull();
         assertThat(docFile.getAuthorId()).isEqualTo(1L);
         assertThat(docFile.getAuthorName()).isEqualTo("John Smith");
         assertThat(docFile.getIsTranscribable()).isFalse();
@@ -384,12 +382,15 @@ class EventTest {
         assertThat(mediaFile.getId()).isEqualTo(139L);
         assertThat(mediaFile.getType()).isEqualTo(FileType.VIDEO);
         assertThat(mediaFile.getDuration()).isEqualTo(42);
-        assertThat(mediaFile.getImage().isObject()).isTrue();
-        assertThat(mediaFile.getImage().get("height").asInt()).isEqualTo(600);
-        assertThat(mediaFile.getImage().get("width").asInt()).isEqualTo(800);
+        assertThat(mediaFile.getImage()).isNotNull();
+        assertThat(mediaFile.getImage().getHeight()).isEqualTo(600);
+        assertThat(mediaFile.getImage().getWidth()).isEqualTo(800);
         assertThat(mediaFile.getIsTranscribable()).isTrue();
         assertThat(mediaFile.getIsVideoNote()).isTrue();
         assertThat(mediaFile.getIsVoiceNote()).isFalse();
+
+        File zeroImageFile = BitrixJsonMapper.fromJson("{\"id\":140,\"image\":\"0\"}", File.class);
+        assertThat(zeroImageFile.getImage()).isNull();
     }
 
     @Test

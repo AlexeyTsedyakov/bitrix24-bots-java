@@ -1,12 +1,14 @@
 package io.github.bitrix24.bots.api.model.object;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.github.bitrix24.bots.api.json.BitrixObjectOrFalseDeserializer;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.jackson.Jacksonized;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.time.Instant;
 
@@ -29,7 +31,9 @@ public class File {
     private String extension;
     private Long size;
     private Integer duration;
-    private JsonNode image;
+
+    @JsonDeserialize(using = BitrixObjectOrFalseDeserializer.class)
+    private FileImage image;
     private Long authorId;
     private String authorName;
     private Boolean isTranscribable;
