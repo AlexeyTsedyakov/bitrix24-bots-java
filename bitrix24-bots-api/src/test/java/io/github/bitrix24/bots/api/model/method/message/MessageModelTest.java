@@ -929,7 +929,7 @@ class MessageModelTest {
     @Test
     @DisplayName("Tests method.message.Reaction enum serialization and deserialization")
     void testReactionEnumSerializationAndDeserialization() {
-        assertThat(Reaction.values()).hasSize(48);
+        assertThat(Reaction.values()).hasSize(49);
         assertThat(BitrixJsonMapper.toJson(Reaction.LIKE)).isEqualTo("\"like\"");
         assertThat(BitrixJsonMapper.toJson(Reaction.FACE_WITH_TEARS_OF_JOY)).isEqualTo("\"faceWithTearsOfJoy\"");
         assertThat(BitrixJsonMapper.toJson(Reaction.WHITE_HEAVY_CHECK_MARK)).isEqualTo("\"whiteHeavyCheckMark\"");
@@ -940,7 +940,8 @@ class MessageModelTest {
         assertThat(Reaction.fromString("WHITE_HEAVY_CHECK_MARK")).isEqualTo(Reaction.WHITE_HEAVY_CHECK_MARK);
         assertThat(Reaction.fromString(" ")).isNull();
         assertThat(Reaction.fromString(null)).isNull();
-        assertThat(Reaction.fromString("unknown")).isNull();
+        assertThat(Reaction.fromString("unknown")).isEqualTo(Reaction.UNKNOWN);
+        assertThat(Reaction.fromString("futureReaction")).isEqualTo(Reaction.UNKNOWN);
     }
 
     @Test

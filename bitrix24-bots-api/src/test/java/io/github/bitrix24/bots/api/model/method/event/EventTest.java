@@ -5,6 +5,7 @@ import io.github.bitrix24.bots.api.model.common.ChatBackgroundId;
 import io.github.bitrix24.bots.api.model.common.Gender;
 import io.github.bitrix24.bots.api.model.method.bot.BotEventMode;
 import io.github.bitrix24.bots.api.model.method.bot.BotType;
+import io.github.bitrix24.bots.api.model.method.message.Reaction;
 import io.github.bitrix24.bots.api.model.object.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -864,10 +865,22 @@ class EventTest {
         assertThat(deleteAndReactionData).isNotNull();
         assertThat(deleteAndReactionData.getBot().getId()).isEqualTo(456L);
         assertThat(deleteAndReactionData.getMessageId()).isEqualTo(789L);
-        assertThat(deleteAndReactionData.getReaction()).isEqualTo("like");
-        assertThat(deleteAndReactionData.getAction()).isEqualTo("add");
+        assertThat(deleteAndReactionData.getReaction()).isEqualTo(Reaction.LIKE);
+        assertThat(deleteAndReactionData.getAction()).isEqualTo(ReactionAction.ADD);
         assertThat(deleteAndReactionData.getCommand().getCommand()).isEqualTo("/help");
         assertThat(deleteAndReactionData.getAdditionalMessages()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Tests method.event.ReactionAction enum parsing and serialization")
+    void testReactionActionEnum() {
+        assertThat(ReactionAction.fromString("add")).isEqualTo(ReactionAction.ADD);
+        assertThat(ReactionAction.fromString("DELETE")).isEqualTo(ReactionAction.DELETE);
+        assertThat(ReactionAction.fromString("other")).isEqualTo(ReactionAction.UNKNOWN);
+        assertThat(ReactionAction.fromString("")).isNull();
+        assertThat(ReactionAction.fromString(null)).isNull();
+        assertThat(BitrixJsonMapper.toJson(ReactionAction.ADD)).isEqualTo("\"add\"");
+        assertThat(BitrixJsonMapper.fromJson("\"toggle\"", ReactionAction.class)).isEqualTo(ReactionAction.UNKNOWN);
     }
 
     @Test

@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.method.event;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.github.bitrix24.bots.api.model.method.message.Reaction;
 import io.github.bitrix24.bots.api.model.object.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -29,8 +30,8 @@ public class EventData {
     private Command command;
     private String dialogId;
     private Long messageId;
-    private String reaction;
-    private String action;
+    private Reaction reaction;
+    private ReactionAction action;
     private JsonNode context;
     private String language;
     private List<Message> additionalMessages;

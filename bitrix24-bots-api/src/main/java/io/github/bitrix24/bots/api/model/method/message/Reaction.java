@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.method.message;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonEnumDefaultValue;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 import java.util.Locale;
@@ -58,7 +59,10 @@ public enum Reaction {
     WHITE_HEAVY_CHECK_MARK("whiteHeavyCheckMark"),
     EYES("eyes"),
     HANDSHAKE("handshake"),
-    HUNDRED_POINTS("hundredPoints");
+    HUNDRED_POINTS("hundredPoints"),
+
+    @JsonEnumDefaultValue
+    UNKNOWN("unknown");
 
     private final String value;
 
@@ -75,7 +79,7 @@ public enum Reaction {
      * Safely parses a reaction code string into a {@link Reaction}.
      *
      * @param value reaction code (e.g. {@code "like"}, {@code "faceWithTearsOfJoy"}) or enum constant name
-     * @return matching {@link Reaction} or {@code null} if blank or unrecognized
+     * @return matching {@link Reaction}, {@code null} if blank, or {@link #UNKNOWN} if unrecognized
      */
     @JsonCreator
     public static Reaction fromString(String value) {
@@ -89,6 +93,6 @@ public enum Reaction {
                 return reaction;
             }
         }
-        return null;
+        return UNKNOWN;
     }
 }
