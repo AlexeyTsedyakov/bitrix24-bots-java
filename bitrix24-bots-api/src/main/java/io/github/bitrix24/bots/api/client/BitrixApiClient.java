@@ -59,6 +59,11 @@ public interface BitrixApiClient extends AutoCloseable {
     RevisionApi revision();
 
     /**
+     * Accesses user-scoped messenger methods ({@code im.v2.*}).
+     */
+    ImApi im();
+
+    /**
      * Generic call to any Bitrix24 REST API method.
      *
      * @param method REST method name (e.g. {@code "imbot.v2.Bot.get"}, {@code "crm.lead.list"})

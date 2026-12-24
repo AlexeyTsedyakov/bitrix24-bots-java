@@ -343,6 +343,11 @@ class PollingBotRunnerTest {
         }
 
         @Override
+        public ImApi im() {
+            return null;
+        }
+
+        @Override
         public <T> BitrixResponse<T> callMethod(String m, Object p, Class<T> r) {
             return null;
         }

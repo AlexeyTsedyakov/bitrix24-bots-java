@@ -48,6 +48,7 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
     private final EventApi eventApi;
     private final FileApi fileApi;
     private final RevisionApi revisionApi;
+    private final ImApi imApi;
 
     public DefaultBitrixApiClient(BitrixApiConfig config) {
         this(config, new OkHttpBitrixHttpClient());
@@ -64,6 +65,7 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         this.eventApi = new DefaultEventApi();
         this.fileApi = new DefaultFileApi();
         this.revisionApi = new DefaultRevisionApi();
+        this.imApi = new DefaultImApi();
     }
 
     @Override
@@ -109,6 +111,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
     @Override
     public RevisionApi revision() {
         return revisionApi;
+    }
+
+    @Override
+    public ImApi im() {
+        return imApi;
     }
 
     @Override
@@ -445,6 +452,13 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         @Override
         public BitrixResponse<RevisionGetResult> get() {
             return callMethod("imbot.v2.Revision.get", null, RevisionGetResult.class);
+        }
+    }
+
+    private class DefaultImApi implements ImApi {
+        @Override
+        public BitrixResponse<Boolean> subscribeEvents() {
+            return callMethod("im.v2.Event.subscribe", null, Boolean.class);
         }
     }
 }
