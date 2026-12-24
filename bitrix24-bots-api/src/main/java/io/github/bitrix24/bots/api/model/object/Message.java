@@ -28,7 +28,7 @@ public class Message {
     private String text;
     private Boolean isSystem;
     private String uuid;
-    private JsonNode forward;
+    private MessageForward forward;
     private JsonNode params;
     private Boolean viewedByOthers;
 

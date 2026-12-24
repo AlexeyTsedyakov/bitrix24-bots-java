@@ -811,7 +811,7 @@ class MessageModelTest {
         assertThat(result.getMessage().getText()).isEqualTo("Привет! Как дела?");
         assertThat(result.getMessage().getIsSystem()).isFalse();
         assertThat(result.getMessage().getUuid()).isNull();
-        assertThat(result.getMessage().getForward().isNull()).isTrue();
+        assertThat(result.getMessage().getForward()).isNull();
         assertThat(result.getMessage().getParams()).isNotNull();
         assertThat(result.getMessage().getViewedByOthers()).isTrue();
         assertThat(result.getUser()).isNotNull();
@@ -914,7 +914,7 @@ class MessageModelTest {
         assertThat(result.getMessages()).hasSize(2);
         assertThat(result.getMessages().get(0).getId()).isEqualTo(785L);
         assertThat(result.getMessages().get(0).getText()).isEqualTo("Добрый день!");
-        assertThat(result.getMessages().get(0).getForward().isNull()).isTrue();
+        assertThat(result.getMessages().get(0).getForward()).isNull();
         assertThat(result.getMessages().get(1).getId()).isEqualTo(789L);
         assertThat(result.getMessages().get(1).getText()).isEqualTo("Привет! Как дела?");
         assertThat(result.getUsers()).hasSize(2);
