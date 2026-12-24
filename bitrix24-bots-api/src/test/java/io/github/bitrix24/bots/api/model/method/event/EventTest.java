@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.method.event;
 
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
+import io.github.bitrix24.bots.api.model.method.bot.BotEventMode;
 import io.github.bitrix24.bots.api.model.method.bot.BotType;
 import io.github.bitrix24.bots.api.model.object.*;
 import org.junit.jupiter.api.DisplayName;
@@ -669,7 +670,7 @@ class EventTest {
         assertThat(extendedBot.getBackgroundId()).isNull();
         assertThat(extendedBot.getLanguage()).isEqualTo("ru");
         assertThat(extendedBot.getModuleId()).isEqualTo("rest");
-        assertThat(extendedBot.getEventMode()).isEqualTo("fetch");
+        assertThat(extendedBot.getEventMode()).isEqualTo(BotEventMode.FETCH);
         assertThat(extendedBot.getCountMessage()).isEqualTo(150);
         assertThat(extendedBot.getCountCommand()).isEqualTo(3);
         assertThat(extendedBot.getCountChat()).isEqualTo(12);

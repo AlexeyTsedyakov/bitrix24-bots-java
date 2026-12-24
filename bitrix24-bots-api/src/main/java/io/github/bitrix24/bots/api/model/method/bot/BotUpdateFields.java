@@ -24,7 +24,7 @@ public class BotUpdateFields {
     private Boolean isReactionsEnabled;
     private Boolean isSupportOpenline;
     private String backgroundId;
-    private String eventMode;
+    private BotEventMode eventMode;
     private String webhookUrl;
     @ToString.Exclude
     private String botToken;

@@ -74,7 +74,7 @@ class BotModelTest {
         assertThat(result.getBot().getCode()).isEqualTo("support_bot");
         assertThat(result.getBot().getType()).isEqualTo(BotType.BOT);
         assertThat(result.getBot().getIsReactionsEnabled()).isTrue();
-        assertThat(result.getBot().getEventMode()).isEqualTo("fetch");
+        assertThat(result.getBot().getEventMode()).isEqualTo(BotEventMode.FETCH);
         assertThat(result.getBot().getCountMessage()).isEqualTo(150);
         assertThat(result.getUsers()).hasSize(1);
         assertThat(result.getUsers().get(0).getId()).isEqualTo(456L);
@@ -186,7 +186,7 @@ class BotModelTest {
                 .botToken("secret_bot_token")
                 .properties(BotProperties.builder().name("Support Bot").workPosition("AI Assistant").build())
                 .type(BotType.BOT)
-                .eventMode("webhook")
+                .eventMode(BotEventMode.WEBHOOK)
                 .webhookUrl("https://example.com/webhook")
                 .isHidden(false)
                 .isReactionsEnabled(true)
@@ -221,7 +221,7 @@ class BotModelTest {
                 .botToken("my_bot_token")
                 .properties(BotProperties.builder().name("Support Bot").workPosition("AI Assistant").build())
                 .type(BotType.BOT)
-                .eventMode("fetch")
+                .eventMode(BotEventMode.FETCH)
                 .build();
 
         BotRegisterRequest request = BotRegisterRequest.of(fields);
@@ -305,7 +305,7 @@ class BotModelTest {
                 .isReactionsEnabled(false)
                 .isSupportOpenline(true)
                 .backgroundId("mint")
-                .eventMode("webhook")
+                .eventMode(BotEventMode.WEBHOOK)
                 .webhookUrl("https://example.com/updated-webhook")
                 .botToken("rotated_bot_token")
                 .build();
@@ -432,5 +432,14 @@ class BotModelTest {
         assertThat(BitrixJsonMapper.fromJson("\"openline\"", BotType.class)).isEqualTo(BotType.OPENLINE);
         assertThat(BitrixJsonMapper.fromJson("\"future_type\"", BotType.class)).isEqualTo(BotType.UNKNOWN);
         assertThat(BitrixJsonMapper.fromJson("\"\"", BotType.class)).isNull();
+    }
+
+    @Test
+    @DisplayName("Tests method.bot.BotEventMode serialization and unknown fallback")
+    void testBotEventModeEnum() {
+        assertThat(BitrixJsonMapper.toJson(BotEventMode.FETCH)).isEqualTo("\"fetch\"");
+        assertThat(BitrixJsonMapper.fromJson("\"webhook\"", BotEventMode.class)).isEqualTo(BotEventMode.WEBHOOK);
+        assertThat(BitrixJsonMapper.fromJson("\"grpc\"", BotEventMode.class)).isEqualTo(BotEventMode.UNKNOWN);
+        assertThat(BitrixJsonMapper.fromJson("\"\"", BotEventMode.class)).isNull();
     }
 }

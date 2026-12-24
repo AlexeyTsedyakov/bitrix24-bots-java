@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.object;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.github.bitrix24.bots.api.model.method.bot.BotEventMode;
 import io.github.bitrix24.bots.api.model.method.bot.BotType;
 import io.github.bitrix24.bots.api.model.method.event.Auth;
 import lombok.AllArgsConstructor;
@@ -31,7 +32,7 @@ public class Bot {
 
     // Additional fields (only for bot owner)
     private String moduleId;
-    private String eventMode;
+    private BotEventMode eventMode;
     private Integer countMessage;
     private Integer countCommand;
     private Integer countChat;

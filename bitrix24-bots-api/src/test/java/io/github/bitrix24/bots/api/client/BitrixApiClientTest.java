@@ -89,7 +89,7 @@ class BitrixApiClientTest {
         BotRegisterFields fields = BotRegisterFields.builder()
                 .code("support_bot")
                 .properties(BotProperties.builder().name("Support Bot").workPosition("Assistant").build())
-                .eventMode("fetch")
+                .eventMode(BotEventMode.FETCH)
                 .build();
 
         BitrixResponse<BotRegisterResult> response = client.bot().register(fields);

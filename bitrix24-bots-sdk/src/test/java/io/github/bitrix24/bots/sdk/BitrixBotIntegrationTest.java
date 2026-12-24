@@ -43,7 +43,7 @@ class BitrixBotIntegrationTest {
                 .fields(BotRegisterFields.builder()
                         .code("integration_test_bot")
                         .type(BotType.BOT)
-                        .eventMode("webhook")
+                        .eventMode(BotEventMode.WEBHOOK)
                         .botToken("secret_bot_token_123")
                         .build())
                 .build();

@@ -24,7 +24,7 @@ public class BotRegisterFields {
     private String botToken;
     private BotProperties properties;
     private BotType type;
-    private String eventMode;
+    private BotEventMode eventMode;
     private String webhookUrl;
     private Boolean isHidden;
     private Boolean isReactionsEnabled;
