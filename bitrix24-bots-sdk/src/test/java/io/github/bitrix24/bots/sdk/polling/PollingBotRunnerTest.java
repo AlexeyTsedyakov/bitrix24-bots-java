@@ -338,6 +338,11 @@ class PollingBotRunnerTest {
         }
 
         @Override
+        public RevisionApi revision() {
+            return null;
+        }
+
+        @Override
         public <T> BitrixResponse<T> callMethod(String m, Object p, Class<T> r) {
             return null;
         }

@@ -54,6 +54,11 @@ public interface BitrixApiClient extends AutoCloseable {
     FileApi file();
 
     /**
+     * Accesses API and client protocol revision methods ({@code imbot.v2.Revision.get}).
+     */
+    RevisionApi revision();
+
+    /**
      * Generic call to any Bitrix24 REST API method.
      *
      * @param method REST method name (e.g. {@code "imbot.v2.Bot.get"}, {@code "crm.lead.list"})

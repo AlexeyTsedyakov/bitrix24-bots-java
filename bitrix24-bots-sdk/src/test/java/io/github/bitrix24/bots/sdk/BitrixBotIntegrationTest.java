@@ -305,6 +305,7 @@ class BitrixBotIntegrationTest {
         }
 
         @Override public FileApi file() { return null; }
+        @Override public RevisionApi revision() { return null; }
 
         @Override public <T> BitrixResponse<T> callMethod(String m, Object p, Class<T> r) { return null; }
         @Override public <T> BitrixResponse<T> callMethod(String m, Object p, TypeReference<T> r) { return null; }

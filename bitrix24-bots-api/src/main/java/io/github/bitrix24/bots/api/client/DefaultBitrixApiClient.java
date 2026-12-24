@@ -18,6 +18,7 @@ import io.github.bitrix24.bots.api.model.method.file.FileDownloadResult;
 import io.github.bitrix24.bots.api.model.method.file.FileUploadRequest;
 import io.github.bitrix24.bots.api.model.method.file.FileUploadResult;
 import io.github.bitrix24.bots.api.model.method.message.*;
+import io.github.bitrix24.bots.api.model.method.revision.RevisionGetResult;
 import io.github.bitrix24.bots.api.model.object.User;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.core.type.TypeReference;
@@ -46,6 +47,7 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
     private final CommandApi commandApi;
     private final EventApi eventApi;
     private final FileApi fileApi;
+    private final RevisionApi revisionApi;
 
     public DefaultBitrixApiClient(BitrixApiConfig config) {
         this(config, new OkHttpBitrixHttpClient());
@@ -61,6 +63,7 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         this.commandApi = new DefaultCommandApi();
         this.eventApi = new DefaultEventApi();
         this.fileApi = new DefaultFileApi();
+        this.revisionApi = new DefaultRevisionApi();
     }
 
     @Override
@@ -101,6 +104,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
     @Override
     public FileApi file() {
         return fileApi;
+    }
+
+    @Override
+    public RevisionApi revision() {
+        return revisionApi;
     }
 
     @Override
@@ -219,10 +227,11 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
             }
         }
 
-        boolean isImbot = method.startsWith("imbot.v2.");
+        boolean injectBotCredentials = method.startsWith("imbot.v2.")
+                && !"imbot.v2.Revision.get".equals(method);
 
         // Inject botId if configured and not explicitly provided
-        if (config.getBotId() != null && isImbot) {
+        if (config.getBotId() != null && injectBotCredentials) {
             if (!objNode.has("botId") && !"imbot.v2.Bot.register".equals(method)) {
                 objNode.put("botId", config.getBotId());
             }
@@ -236,7 +245,7 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         }
 
         // Inject botToken if configured and not explicitly provided
-        if (config.getBotToken() != null && isImbot) {
+        if (config.getBotToken() != null && injectBotCredentials) {
             if ("imbot.v2.Bot.register".equals(method)) {
                 JsonNode fieldsNode = objNode.get("fields");
                 if (fieldsNode instanceof ObjectNode fn && !fn.has("botToken")) {
@@ -429,6 +438,13 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         @Override
         public BitrixResponse<FileDownloadResult> download(FileDownloadRequest request) {
             return callMethod("imbot.v2.File.download", request, FileDownloadResult.class);
+        }
+    }
+
+    private class DefaultRevisionApi implements RevisionApi {
+        @Override
+        public BitrixResponse<RevisionGetResult> get() {
+            return callMethod("imbot.v2.Revision.get", null, RevisionGetResult.class);
         }
     }
 }

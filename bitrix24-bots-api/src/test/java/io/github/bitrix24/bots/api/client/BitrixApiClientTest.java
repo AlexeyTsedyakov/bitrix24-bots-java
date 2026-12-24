@@ -16,6 +16,7 @@ import io.github.bitrix24.bots.api.model.method.message.*;
 import io.github.bitrix24.bots.api.model.method.message.attach.Attach;
 import io.github.bitrix24.bots.api.model.method.message.keyboard.Keyboard;
 import io.github.bitrix24.bots.api.model.method.message.keyboard.KeyboardButton;
+import io.github.bitrix24.bots.api.model.method.revision.RevisionGetResult;
 import io.github.bitrix24.bots.api.model.object.User;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
@@ -1285,5 +1286,43 @@ class BitrixApiClientTest {
         assertThat(downloadBody).contains("\"botId\":456");
         assertThat(downloadBody).contains("\"botToken\":\"my_bot_token\"");
         assertThat(downloadBody).contains("\"fileId\":138");
+    }
+
+    @Test
+    @DisplayName("Should get API revisions without injecting botId or botToken via imbot.v2.Revision.get")
+    void testRevisionGet() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": {
+                        "rest": 35,
+                        "web": 131,
+                        "mobile": 34,
+                        "desktop": 6
+                    },
+                    "time": {
+                        "start": 1728626400.123,
+                        "finish": 1728626400.234,
+                        "duration": 0.111,
+                        "processing": 0.045,
+                        "date_start": "2024-10-11T09:00:00+03:00",
+                        "date_finish": "2024-10-11T09:00:00+03:00"
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<RevisionGetResult> response = client.revision().get();
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getTime()).isNotNull();
+        RevisionGetResult result = response.getResultOrThrow();
+        assertThat(result.getRest()).isEqualTo(35);
+        assertThat(result.getWeb()).isEqualTo(131);
+        assertThat(result.getMobile()).isEqualTo(34);
+        assertThat(result.getDesktop()).isEqualTo(6);
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Revision.get");
+        assertThat(req.getBody().readUtf8()).isEqualTo("{}");
     }
 }
