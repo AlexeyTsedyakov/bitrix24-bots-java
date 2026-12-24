@@ -1481,7 +1481,21 @@ class BitrixApiClientTest {
                             "authorName": "Иван Иванов",
                             "isTranscribable": false,
                             "isVideoNote": false,
-                            "isVoiceNote": false
+                            "isVoiceNote": false,
+                            "status": "done",
+                            "progress": 100,
+                            "urlPreview": "https://test.bitrix24.ru/preview/9817",
+                            "urlShow": "https://test.bitrix24.ru/show/9817",
+                            "urlDownload": "https://test.bitrix24.ru/download/9817",
+                            "viewerAttrs": {
+                                "viewer": null,
+                                "viewerType": "cloud-document"
+                            },
+                            "mediaUrl": {
+                                "preview": {
+                                    "250": "https://test.bitrix24.ru/preview/250"
+                                }
+                            }
                         },
                         "messageId": 38655,
                         "chatId": 4415,
@@ -1518,6 +1532,14 @@ class BitrixApiClientTest {
         assertThat(result.getFile().getIsTranscribable()).isFalse();
         assertThat(result.getFile().getIsVideoNote()).isFalse();
         assertThat(result.getFile().getIsVoiceNote()).isFalse();
+        assertThat(result.getFile().getStatus()).isEqualTo("done");
+        assertThat(result.getFile().getProgress()).isEqualTo(100);
+        assertThat(result.getFile().getUrlPreview()).isEqualTo("https://test.bitrix24.ru/preview/9817");
+        assertThat(result.getFile().getUrlShow()).isEqualTo("https://test.bitrix24.ru/show/9817");
+        assertThat(result.getFile().getUrlDownload()).isEqualTo("https://test.bitrix24.ru/download/9817");
+        assertThat(result.getFile().getViewerAttrs().get("viewerType").asString()).isEqualTo("cloud-document");
+        assertThat(result.getFile().getMediaUrl().get("preview").get("250").asString())
+                .isEqualTo("https://test.bitrix24.ru/preview/250");
 
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/im.v2.File.upload");

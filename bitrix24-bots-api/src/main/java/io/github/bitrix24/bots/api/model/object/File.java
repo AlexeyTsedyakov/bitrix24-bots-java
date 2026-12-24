@@ -35,4 +35,13 @@ public class File {
     private Boolean isTranscribable;
     private Boolean isVideoNote;
     private Boolean isVoiceNote;
+
+    // Additional fields (returned by im.v2.File.upload)
+    private String status;
+    private Integer progress;
+    private String urlPreview;
+    private String urlShow;
+    private String urlDownload;
+    private JsonNode viewerAttrs;
+    private JsonNode mediaUrl;
 }
