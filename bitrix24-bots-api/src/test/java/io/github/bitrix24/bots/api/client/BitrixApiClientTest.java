@@ -1530,4 +1530,41 @@ class BitrixApiClientTest {
                 .doesNotContain("botId")
                 .doesNotContain("botToken");
     }
+
+    @Test
+    @DisplayName("Should get file download link without injecting botId or botToken via im.v2.File.download")
+    void testImFileDownload() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": {
+                        "downloadUrl": "https://test.bitrix24.ru/rest/download.json?token=im%7CaW123"
+                    },
+                    "time": {
+                        "start": 1728626400.123,
+                        "finish": 1728626400.234,
+                        "duration": 0.111,
+                        "processing": 0.045,
+                        "date_start": "2024-10-11T10:00:00+03:00",
+                        "date_finish": "2024-10-11T10:00:00+03:00"
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<FileDownloadResult> response = client.im().downloadFile("chat5", 138L);
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getTime()).isNotNull();
+        assertThat(response.getResultOrThrow().getDownloadUrl())
+                .isEqualTo("https://test.bitrix24.ru/rest/download.json?token=im%7CaW123");
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/im.v2.File.download");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"dialogId\":\"chat5\"")
+                .contains("\"fileId\":138")
+                .doesNotContain("botId")
+                .doesNotContain("botToken");
+    }
 }

@@ -68,4 +68,18 @@ class ImModelTest {
         assertThat(pathRequest.getFields().getContent()).isEqualTo("SGVsbG8gV29ybGQh");
         assertThat(pathRequest.getFields().getMessage()).isEqualTo("From disk");
     }
+
+    @Test
+    @DisplayName("Tests method.im.ImFileDownloadRequest serialization and factory method")
+    void testImFileDownloadRequestSerialization() {
+        ImFileDownloadRequest request = ImFileDownloadRequest.of("chat5", 138L);
+
+        String json = BitrixJsonMapper.toJson(request);
+        assertThat(json)
+                .contains("\"dialogId\":\"chat5\"")
+                .contains("\"fileId\":138");
+
+        ImFileDownloadRequest deserialized = BitrixJsonMapper.fromJson(json, ImFileDownloadRequest.class);
+        assertThat(deserialized).isEqualTo(request);
+    }
 }

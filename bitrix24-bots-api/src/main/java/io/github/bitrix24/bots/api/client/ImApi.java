@@ -2,9 +2,11 @@ package io.github.bitrix24.bots.api.client;
 
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
 import io.github.bitrix24.bots.api.model.method.event.EventGetResult;
+import io.github.bitrix24.bots.api.model.method.file.FileDownloadResult;
 import io.github.bitrix24.bots.api.model.method.file.FileUploadFields;
 import io.github.bitrix24.bots.api.model.method.file.FileUploadResult;
 import io.github.bitrix24.bots.api.model.method.im.ImEventGetRequest;
+import io.github.bitrix24.bots.api.model.method.im.ImFileDownloadRequest;
 import io.github.bitrix24.bots.api.model.method.im.ImFileUploadRequest;
 
 import java.io.IOException;
@@ -74,5 +76,14 @@ public interface ImApi {
 
     default BitrixResponse<FileUploadResult> uploadFilePath(String dialogId, Path path, String message) throws IOException {
         return uploadFile(ImFileUploadRequest.ofPath(dialogId, path, message));
+    }
+
+    /**
+     * Retrieves a one-time authorized download link for a chat file via {@code im.v2.File.download}.
+     */
+    BitrixResponse<FileDownloadResult> downloadFile(ImFileDownloadRequest request);
+
+    default BitrixResponse<FileDownloadResult> downloadFile(String dialogId, Long fileId) {
+        return downloadFile(ImFileDownloadRequest.of(dialogId, fileId));
     }
 }

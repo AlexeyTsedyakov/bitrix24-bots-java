@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.jackson.Jacksonized;
 
 /**
- * Result payload returned by {@code imbot.v2.File.download}.
+ * Result payload returned by {@code imbot.v2.File.download} and {@code im.v2.File.download}.
  */
 @Data
 @Builder

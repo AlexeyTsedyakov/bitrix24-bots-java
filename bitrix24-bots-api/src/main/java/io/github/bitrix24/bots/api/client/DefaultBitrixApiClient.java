@@ -476,5 +476,10 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         public BitrixResponse<FileUploadResult> uploadFile(ImFileUploadRequest request) {
             return callMethod("im.v2.File.upload", request, FileUploadResult.class);
         }
+
+        @Override
+        public BitrixResponse<FileDownloadResult> downloadFile(ImFileDownloadRequest request) {
+            return callMethod("im.v2.File.download", request, FileDownloadResult.class);
+        }
     }
 }
