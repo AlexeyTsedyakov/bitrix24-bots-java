@@ -528,8 +528,7 @@ class EventTest {
                     "public": {
                         "code": "abc",
                         "link": "https://example.bitrix24.ru/online/abc"
-                    },
-                    "guestCount": 0
+                    }
                 }
                 """;
 
@@ -568,7 +567,6 @@ class EventTest {
         assertThat(methodChat.getLastMessageViews().get("messageId").asLong()).isEqualTo(789L);
         assertThat(methodChat.getMarkedId()).isEqualTo(780L);
         assertThat(methodChat.getPublicSettings().get("code").asString()).isEqualTo("abc");
-        assertThat(methodChat.getGuestCount()).isEqualTo(0);
 
         String webhookChatJson = """
                 {

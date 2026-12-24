@@ -65,6 +65,4 @@ public class Chat {
 
     @JsonProperty("public")
     private JsonNode publicSettings;
-
-    private Integer guestCount;
 }

@@ -134,8 +134,7 @@ class ChatModelTest {
                         "messageCount": 1,
                         "public": "",
                         "unreadId": 0,
-                        "userCounter": 3,
-                        "guestCount": 0
+                        "userCounter": 3
                     },
                     "users": [
                         {
@@ -245,8 +244,7 @@ class ChatModelTest {
                         "messageCount": 15,
                         "public": "",
                         "unreadId": 0,
-                        "userCounter": 3,
-                        "guestCount": 0
+                        "userCounter": 3
                     },
                     "users": [
                         {
