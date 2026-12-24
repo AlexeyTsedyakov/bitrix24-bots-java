@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.method.bot;
 
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
+import io.github.bitrix24.bots.api.model.common.ChatBackgroundId;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -191,7 +192,7 @@ class BotModelTest {
                 .isHidden(false)
                 .isReactionsEnabled(true)
                 .isSupportOpenline(false)
-                .backgroundId("azure")
+                .backgroundId(ChatBackgroundId.AZURE)
                 .build();
 
         assertThat(fields.toString()).doesNotContain("secret_bot_token");
@@ -304,7 +305,7 @@ class BotModelTest {
                 .isHidden(true)
                 .isReactionsEnabled(false)
                 .isSupportOpenline(true)
-                .backgroundId("mint")
+                .backgroundId(ChatBackgroundId.MINT)
                 .eventMode(BotEventMode.WEBHOOK)
                 .webhookUrl("https://example.com/updated-webhook")
                 .botToken("rotated_bot_token")
@@ -441,5 +442,14 @@ class BotModelTest {
         assertThat(BitrixJsonMapper.fromJson("\"webhook\"", BotEventMode.class)).isEqualTo(BotEventMode.WEBHOOK);
         assertThat(BitrixJsonMapper.fromJson("\"grpc\"", BotEventMode.class)).isEqualTo(BotEventMode.UNKNOWN);
         assertThat(BitrixJsonMapper.fromJson("\"\"", BotEventMode.class)).isNull();
+    }
+
+    @Test
+    @DisplayName("Tests common.ChatBackgroundId serialization and unknown fallback")
+    void testChatBackgroundIdEnum() {
+        assertThat(BitrixJsonMapper.toJson(ChatBackgroundId.AZURE)).isEqualTo("\"azure\"");
+        assertThat(BitrixJsonMapper.fromJson("\"frost\"", ChatBackgroundId.class)).isEqualTo(ChatBackgroundId.FROST);
+        assertThat(BitrixJsonMapper.fromJson("\"neon\"", ChatBackgroundId.class)).isEqualTo(ChatBackgroundId.UNKNOWN);
+        assertThat(BitrixJsonMapper.fromJson("\"\"", ChatBackgroundId.class)).isNull();
     }
 }

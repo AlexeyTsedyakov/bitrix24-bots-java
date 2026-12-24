@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.method.bot;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.github.bitrix24.bots.api.model.common.ChatBackgroundId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,7 +24,7 @@ public class BotUpdateFields {
     private Boolean isHidden;
     private Boolean isReactionsEnabled;
     private Boolean isSupportOpenline;
-    private String backgroundId;
+    private ChatBackgroundId backgroundId;
     private BotEventMode eventMode;
     private String webhookUrl;
     @ToString.Exclude

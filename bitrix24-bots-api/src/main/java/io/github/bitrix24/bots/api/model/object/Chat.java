@@ -2,6 +2,7 @@ package io.github.bitrix24.bots.api.model.object;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.github.bitrix24.bots.api.model.common.ChatBackgroundId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -48,7 +49,7 @@ public class Chat {
     private Long parentMessageId;
     private Boolean isNew;
     private Boolean textFieldEnabled;
-    private String backgroundId;
+    private ChatBackgroundId backgroundId;
     private Boolean hasManageCapability;
     private Boolean canHaveThreads;
 

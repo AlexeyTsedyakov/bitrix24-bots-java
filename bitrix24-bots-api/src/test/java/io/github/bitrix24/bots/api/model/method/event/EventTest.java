@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.method.event;
 
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
+import io.github.bitrix24.bots.api.model.common.ChatBackgroundId;
 import io.github.bitrix24.bots.api.model.method.bot.BotEventMode;
 import io.github.bitrix24.bots.api.model.method.bot.BotType;
 import io.github.bitrix24.bots.api.model.object.*;
@@ -560,7 +561,7 @@ class EventTest {
         assertThat(methodChat.getParentMessageId()).isEqualTo(100L);
         assertThat(methodChat.getIsNew()).isFalse();
         assertThat(methodChat.getTextFieldEnabled()).isTrue();
-        assertThat(methodChat.getBackgroundId()).isEqualTo("azure");
+        assertThat(methodChat.getBackgroundId()).isEqualTo(ChatBackgroundId.AZURE);
         assertThat(methodChat.getHasManageCapability()).isTrue();
         assertThat(methodChat.getCanHaveThreads()).isTrue();
         assertThat(methodChat.getDateCreate()).isEqualTo(Instant.parse("2025-01-15T07:00:00Z"));
@@ -698,7 +699,7 @@ class EventTest {
         assertThat(briefBot.getIsHidden()).isTrue();
         assertThat(briefBot.getIsSupportOpenline()).isFalse();
         assertThat(briefBot.getIsReactionsEnabled()).isFalse();
-        assertThat(briefBot.getBackgroundId()).isEqualTo("azure");
+        assertThat(briefBot.getBackgroundId()).isEqualTo(ChatBackgroundId.AZURE);
         assertThat(briefBot.getLanguage()).isEqualTo("en");
         assertThat(briefBot.getModuleId()).isNull();
         assertThat(briefBot.getEventMode()).isNull();

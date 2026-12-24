@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.object;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.github.bitrix24.bots.api.model.common.ChatBackgroundId;
 import io.github.bitrix24.bots.api.model.method.bot.BotEventMode;
 import io.github.bitrix24.bots.api.model.method.bot.BotType;
 import io.github.bitrix24.bots.api.model.method.event.Auth;
@@ -27,7 +28,7 @@ public class Bot {
     private Boolean isHidden;
     private Boolean isSupportOpenline;
     private Boolean isReactionsEnabled;
-    private String backgroundId;
+    private ChatBackgroundId backgroundId;
     private String language;
 
     // Additional fields (only for bot owner)
