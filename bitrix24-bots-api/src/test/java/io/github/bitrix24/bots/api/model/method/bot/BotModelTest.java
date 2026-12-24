@@ -5,6 +5,8 @@ import io.github.bitrix24.bots.api.model.common.ChatBackgroundId;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class BotModelTest {
@@ -451,5 +453,39 @@ class BotModelTest {
         assertThat(BitrixJsonMapper.fromJson("\"frost\"", ChatBackgroundId.class)).isEqualTo(ChatBackgroundId.FROST);
         assertThat(BitrixJsonMapper.fromJson("\"neon\"", ChatBackgroundId.class)).isEqualTo(ChatBackgroundId.UNKNOWN);
         assertThat(BitrixJsonMapper.fromJson("\"\"", ChatBackgroundId.class)).isNull();
+    }
+
+    @Test
+    @DisplayName("Tests BotUpdateFields explicit null serialization for backgroundId reset")
+    void testBotUpdateFieldsClearBackground() {
+        BotUpdateFields omitted = BotUpdateFields.builder().isHidden(true).build();
+        assertThat(omitted.getBackgroundId()).isNull();
+        assertThat(BitrixJsonMapper.toJson(omitted))
+                .contains("\"isHidden\":true")
+                .doesNotContain("backgroundId");
+
+        BotUpdateFields cleared = BotUpdateFields.builder().clearBackground().build();
+        assertThat(cleared.getBackgroundId()).isEqualTo(Optional.empty());
+        assertThat(BitrixJsonMapper.toJson(cleared)).isEqualTo("{\"backgroundId\":null}");
+        assertThat(BitrixJsonMapper.fromJson("{\"backgroundId\":null}", BotUpdateFields.class).getBackgroundId())
+                .isEqualTo(Optional.empty());
+
+        BotUpdateFields clearedByOptional = BotUpdateFields.builder()
+                .backgroundId(Optional.empty())
+                .build();
+        assertThat(BitrixJsonMapper.toJson(clearedByOptional)).isEqualTo("{\"backgroundId\":null}");
+
+        BotUpdateFields clearedThenSet = BotUpdateFields.builder()
+                .clearBackground()
+                .backgroundId(ChatBackgroundId.AZURE)
+                .build();
+        assertThat(clearedThenSet.getBackgroundId()).isEqualTo(Optional.of(ChatBackgroundId.AZURE));
+        assertThat(BitrixJsonMapper.toJson(clearedThenSet)).isEqualTo("{\"backgroundId\":\"azure\"}");
+
+        BotUpdateFields instanceCleared = BotUpdateFields.builder()
+                .backgroundId(ChatBackgroundId.MINT)
+                .build()
+                .clearBackground();
+        assertThat(BitrixJsonMapper.toJson(instanceCleared)).isEqualTo("{\"backgroundId\":null}");
     }
 }
