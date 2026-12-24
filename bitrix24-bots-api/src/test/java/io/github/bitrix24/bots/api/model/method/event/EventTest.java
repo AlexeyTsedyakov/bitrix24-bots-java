@@ -670,7 +670,7 @@ class EventTest {
         assertThat(auth.getScope()).isEqualTo("imbot");
         assertThat(auth.getDomain()).isEqualTo("some-domain.bitrix24.ru");
         assertThat(auth.getServerEndpoint()).isEqualTo("https://oauth.bitrix24.tech/rest/");
-        assertThat(auth.getStatus()).isEqualTo("F");
+        assertThat(auth.getStatus()).isEqualTo(AuthStatus.FREE);
         assertThat(auth.getClientEndpoint()).isEqualTo("https://some-domain.bitrix24.ru/rest/");
         assertThat(auth.getMemberId()).isEqualTo("bac1cd5c8940947a75e0d71b1a84e348");
         assertThat(auth.getRefreshToken()).isEqualTo("refresh_tok_456");
@@ -684,7 +684,21 @@ class EventTest {
         assertThat(serialized)
                 .contains("\"access_token\":\"0b02a0690000071b0008440001b0007a16b39202c2490f015\"")
                 .contains("\"expires_in\":3600")
+                .contains("\"status\":\"F\"")
                 .contains("\"application_token\":\"831c76b092f9f135d9b6b36c3a720757\"");
+    }
+
+    @Test
+    @DisplayName("Tests method.event.AuthStatus enum parsing and serialization")
+    void testAuthStatusEnum() {
+        assertThat(AuthStatus.fromString("L")).isEqualTo(AuthStatus.LOCAL);
+        assertThat(AuthStatus.fromString("f")).isEqualTo(AuthStatus.FREE);
+        assertThat(AuthStatus.fromString("SUBSCRIPTION")).isEqualTo(AuthStatus.SUBSCRIPTION);
+        assertThat(AuthStatus.fromString("X")).isEqualTo(AuthStatus.UNKNOWN);
+        assertThat(AuthStatus.fromString("")).isNull();
+        assertThat(AuthStatus.fromString(null)).isNull();
+        assertThat(BitrixJsonMapper.toJson(AuthStatus.FREE)).isEqualTo("\"F\"");
+        assertThat(BitrixJsonMapper.fromJson("\"DEMO\"", AuthStatus.class)).isEqualTo(AuthStatus.UNKNOWN);
     }
 
     @Test

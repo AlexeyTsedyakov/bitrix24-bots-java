@@ -33,7 +33,7 @@ public class Auth {
     @JsonProperty("server_endpoint")
     private String serverEndpoint;
 
-    private String status;
+    private AuthStatus status;
 
     @JsonProperty("client_endpoint")
     private String clientEndpoint;
