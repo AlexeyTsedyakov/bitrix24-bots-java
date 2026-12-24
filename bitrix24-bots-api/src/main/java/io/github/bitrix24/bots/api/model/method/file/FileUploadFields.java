@@ -16,7 +16,7 @@ import java.util.Base64;
 import java.util.Objects;
 
 /**
- * Fields payload for {@code imbot.v2.File.upload}.
+ * Fields payload for {@code imbot.v2.File.upload} and {@code im.v2.File.upload}.
  */
 @Data
 @Builder

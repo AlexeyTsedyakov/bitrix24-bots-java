@@ -1461,4 +1461,73 @@ class BitrixApiClientTest {
                 .doesNotContain("botId")
                 .doesNotContain("botToken");
     }
+
+    @Test
+    @DisplayName("Should upload chat file without injecting botId or botToken via im.v2.File.upload")
+    void testImFileUpload() throws InterruptedException {
+        String jsonResponse = """
+                {
+                    "result": {
+                        "file": {
+                            "id": 9817,
+                            "chatId": 4415,
+                            "date": "2026-08-11T15:28:50+03:00",
+                            "type": "file",
+                            "name": "report.txt",
+                            "extension": "txt",
+                            "size": 12,
+                            "image": false,
+                            "authorId": 1,
+                            "authorName": "Иван Иванов",
+                            "isTranscribable": false,
+                            "isVideoNote": false,
+                            "isVoiceNote": false
+                        },
+                        "messageId": 38655,
+                        "chatId": 4415,
+                        "dialogId": "chat4415"
+                    },
+                    "time": {
+                        "start": 1786451330,
+                        "finish": 1786451330.233862,
+                        "duration": 0.23386192321777344,
+                        "processing": 0,
+                        "date_start": "2026-08-11T15:28:50+03:00",
+                        "date_finish": "2026-08-11T15:28:50+03:00"
+                    }
+                }
+                """;
+        server.enqueue(new MockResponse().setBody(jsonResponse).setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<FileUploadResult> response = client.im()
+                .uploadFileBytes("chat5", "report.txt", "Hello World!".getBytes(StandardCharsets.UTF_8), "Here is the report");
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getTime()).isNotNull();
+        FileUploadResult result = response.getResultOrThrow();
+        assertThat(result.getMessageId()).isEqualTo(38655L);
+        assertThat(result.getChatId()).isEqualTo(4415L);
+        assertThat(result.getDialogId()).isEqualTo("chat4415");
+        assertThat(result.getFile()).isNotNull();
+        assertThat(result.getFile().getId()).isEqualTo(9817L);
+        assertThat(result.getFile().getName()).isEqualTo("report.txt");
+        assertThat(result.getFile().getExtension()).isEqualTo("txt");
+        assertThat(result.getFile().getSize()).isEqualTo(12L);
+        assertThat(result.getFile().getAuthorId()).isEqualTo(1L);
+        assertThat(result.getFile().getAuthorName()).isEqualTo("Иван Иванов");
+        assertThat(result.getFile().getIsTranscribable()).isFalse();
+        assertThat(result.getFile().getIsVideoNote()).isFalse();
+        assertThat(result.getFile().getIsVoiceNote()).isFalse();
+
+        RecordedRequest req = server.takeRequest();
+        assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/im.v2.File.upload");
+        String body = req.getBody().readUtf8();
+        assertThat(body)
+                .contains("\"dialogId\":\"chat5\"")
+                .contains("\"name\":\"report.txt\"")
+                .contains("\"content\":\"SGVsbG8gV29ybGQh\"")
+                .contains("\"message\":\"Here is the report\"")
+                .doesNotContain("botId")
+                .doesNotContain("botToken");
+    }
 }

@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.jackson.Jacksonized;
 
 /**
- * Result payload returned by {@code imbot.v2.File.upload}.
+ * Result payload returned by {@code imbot.v2.File.upload} and {@code im.v2.File.upload}.
  */
 @Data
 @Builder

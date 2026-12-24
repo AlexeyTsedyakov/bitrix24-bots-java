@@ -471,5 +471,10 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
         public BitrixResponse<EventGetResult> getEvents(ImEventGetRequest request) {
             return callMethod("im.v2.Event.get", request, EventGetResult.class);
         }
+
+        @Override
+        public BitrixResponse<FileUploadResult> uploadFile(ImFileUploadRequest request) {
+            return callMethod("im.v2.File.upload", request, FileUploadResult.class);
+        }
     }
 }
