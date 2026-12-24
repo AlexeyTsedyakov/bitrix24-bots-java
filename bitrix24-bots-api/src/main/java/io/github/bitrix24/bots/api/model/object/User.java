@@ -2,6 +2,7 @@ package io.github.bitrix24.bots.api.model.object;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.github.bitrix24.bots.api.model.common.Gender;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -31,7 +32,7 @@ public class User {
     private String workPosition;
     private String color;
     private String avatar;
-    private String gender;
+    private Gender gender;
     private String birthday;
     private Boolean extranet;
     private Boolean bot;

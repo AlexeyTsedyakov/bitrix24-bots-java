@@ -2,6 +2,7 @@ package io.github.bitrix24.bots.api.model.method.event;
 
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
 import io.github.bitrix24.bots.api.model.common.ChatBackgroundId;
+import io.github.bitrix24.bots.api.model.common.Gender;
 import io.github.bitrix24.bots.api.model.method.bot.BotEventMode;
 import io.github.bitrix24.bots.api.model.method.bot.BotType;
 import io.github.bitrix24.bots.api.model.object.*;
@@ -180,7 +181,7 @@ class EventTest {
         assertThat(apiUser.getWorkPosition()).isEqualTo("Developer");
         assertThat(apiUser.getColor()).isEqualTo("#df532d");
         assertThat(apiUser.getAvatar()).isEqualTo("https://example.bitrix24.com/avatar.png");
-        assertThat(apiUser.getGender()).isEqualTo("M");
+        assertThat(apiUser.getGender()).isEqualTo(Gender.M);
         assertThat(apiUser.getBirthday()).isEqualTo("15-03");
         assertThat(apiUser.getExtranet()).isFalse();
         assertThat(apiUser.getBot()).isFalse();

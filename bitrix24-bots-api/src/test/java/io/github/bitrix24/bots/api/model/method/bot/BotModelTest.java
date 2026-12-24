@@ -2,6 +2,7 @@ package io.github.bitrix24.bots.api.model.method.bot;
 
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
 import io.github.bitrix24.bots.api.model.common.ChatBackgroundId;
+import io.github.bitrix24.bots.api.model.common.Gender;
 import io.github.bitrix24.bots.api.model.method.chat.ChatColor;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -165,7 +166,7 @@ class BotModelTest {
                 .lastName("Assistant")
                 .workPosition("AI Assistant")
                 .color(ChatColor.AQUA)
-                .gender("M")
+                .gender(Gender.M)
                 .avatar("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
                 .build();
 
@@ -488,5 +489,14 @@ class BotModelTest {
                 .build()
                 .clearBackground();
         assertThat(BitrixJsonMapper.toJson(instanceCleared)).isEqualTo("{\"backgroundId\":null}");
+    }
+
+    @Test
+    @DisplayName("Tests common.Gender serialization and unknown fallback")
+    void testGenderEnum() {
+        assertThat(BitrixJsonMapper.toJson(Gender.M)).isEqualTo("\"M\"");
+        assertThat(BitrixJsonMapper.fromJson("\"f\"", Gender.class)).isEqualTo(Gender.F);
+        assertThat(BitrixJsonMapper.fromJson("\"X\"", Gender.class)).isEqualTo(Gender.UNKNOWN);
+        assertThat(BitrixJsonMapper.fromJson("\"\"", Gender.class)).isNull();
     }
 }

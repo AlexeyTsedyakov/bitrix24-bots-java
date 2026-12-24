@@ -1,6 +1,7 @@
 package io.github.bitrix24.bots.api.model.method.bot;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.github.bitrix24.bots.api.model.common.Gender;
 import io.github.bitrix24.bots.api.model.method.chat.ChatColor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,6 +24,6 @@ public class BotProperties {
     private String lastName;
     private String workPosition;
     private ChatColor color;
-    private String gender;
+    private Gender gender;
     private String avatar;
 }
