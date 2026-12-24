@@ -2,6 +2,7 @@ package io.github.bitrix24.bots.api.model.method.message;
 
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
 import io.github.bitrix24.bots.api.model.common.BitrixFlag;
+import io.github.bitrix24.bots.api.model.object.MessageParams;
 import io.github.bitrix24.bots.api.model.method.message.attach.*;
 import io.github.bitrix24.bots.api.model.method.message.keyboard.Keyboard;
 import io.github.bitrix24.bots.api.model.method.message.keyboard.KeyboardButton;
@@ -484,18 +485,30 @@ class MessageModelTest {
                     "ID": 1,
                     "COLOR_TOKEN": "secondary",
                     "BLOCKS": [
+                        {"LINK": {"NAME": "Docs", "LINK": "https://example.com/docs"}},
+                        {"USER": {"NAME": "Alice", "LINK": "/company/personal/user/1/"}},
                         {"IMAGE": {"NAME": "Single", "LINK": "https://example.com/single.png"}},
-                        {"FILE": {"NAME": "doc.pdf", "LINK": "https://example.com/doc.pdf", "SIZE": 1024}}
+                        {"FILE": {"NAME": "doc.pdf", "LINK": "https://example.com/doc.pdf", "SIZE": 1024}},
+                        {"CUSTOM_BLOCK": {"foo": "bar"}}
                     ]
                 }
                 """;
         Attach legacyDeserialized = BitrixJsonMapper.fromJson(singleObjectLegacyJson, Attach.class);
         assertThat(legacyDeserialized).isNotNull();
         assertThat(legacyDeserialized.getColorToken()).isEqualTo(ColorToken.SECONDARY);
-        assertThat(legacyDeserialized.getBlocks()).containsExactly(
-                AttachBlock.image(AttachImage.of("Single", "https://example.com/single.png", null)),
-                AttachBlock.file(AttachFile.of("doc.pdf", "https://example.com/doc.pdf", 1024L))
-        );
+        assertThat(legacyDeserialized.getBlocks()).hasSize(5);
+        assertThat(legacyDeserialized.getBlocks().get(0)).isEqualTo(
+                AttachBlock.link(AttachLink.of("Docs", "https://example.com/docs", null, null)));
+        assertThat(legacyDeserialized.getBlocks().get(1)).isEqualTo(
+                AttachBlock.user(AttachUser.of("Alice", null, "/company/personal/user/1/")));
+        assertThat(legacyDeserialized.getBlocks().get(2)).isEqualTo(
+                AttachBlock.image(AttachImage.of("Single", "https://example.com/single.png", null)));
+        assertThat(legacyDeserialized.getBlocks().get(3)).isEqualTo(
+                AttachBlock.file(AttachFile.of("doc.pdf", "https://example.com/doc.pdf", 1024L)));
+        assertThat(legacyDeserialized.getBlocks().get(4)).isInstanceOf(AttachBlock.UnknownBlock.class);
+        AttachBlock.UnknownBlock unknownBlock = (AttachBlock.UnknownBlock) legacyDeserialized.getBlocks().get(4);
+        assertThat(unknownBlock.properties().get("CUSTOM_BLOCK").get("foo").asString()).isEqualTo("bar");
+        assertThat(BitrixJsonMapper.toJson(unknownBlock)).isEqualTo("{\"CUSTOM_BLOCK\":{\"foo\":\"bar\"}}");
 
         Attach quickAttach = Attach.ofMessage("Quick card");
         assertThat(quickAttach.getBlocks()).containsExactly(AttachBlock.message("Quick card"));
@@ -812,7 +825,7 @@ class MessageModelTest {
         assertThat(result.getMessage().getIsSystem()).isFalse();
         assertThat(result.getMessage().getUuid()).isNull();
         assertThat(result.getMessage().getForward()).isNull();
-        assertThat(result.getMessage().getParams()).isNotNull();
+        assertThat(result.getMessage().getParams()).isNull();
         assertThat(result.getMessage().getViewedByOthers()).isTrue();
         assertThat(result.getUser()).isNotNull();
         assertThat(result.getUser().getId()).isEqualTo(1L);
@@ -1000,5 +1013,157 @@ class MessageModelTest {
         assertThat(byFactory.getReaction()).isEqualTo(Reaction.FIRE);
         assertThat(byFactory.getBotId()).isNull();
         assertThat(byFactory.getBotToken()).isNull();
+    }
+
+    @Test
+    @DisplayName("Tests object.MessageParams hybrid deserialization against live imbot.v2.Chat.Message.get response")
+    void testMessageParamsHybridDeserialization() {
+        String liveResponseJson = """
+                {
+                    "message": {
+                        "id": 318721,
+                        "chatId": 16581,
+                        "authorId": 273,
+                        "date": "2026-12-24T18:23:24+03:00",
+                        "text": "Проверка message.params (отредактировано) [URL]https://example.com[/URL]",
+                        "isSystem": false,
+                        "uuid": null,
+                        "forward": null,
+                        "params": {
+                            "ATTACH": [
+                                {
+                                    "ID": 1798125804,
+                                    "BLOCKS": [
+                                        {"MESSAGE": "Текст внутри вложения"},
+                                        {
+                                            "LINK": [
+                                                {
+                                                    "NAME": "Документация",
+                                                    "LINK": "https://apidocs.bitrix24.ru",
+                                                    "DESC": "Описание ссылки"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "GRID": [
+                                                {
+                                                    "DISPLAY": "ROW",
+                                                    "NAME": "Статус",
+                                                    "VALUE": "OK",
+                                                    "COLOR_TOKEN": "base"
+                                                }
+                                            ]
+                                        },
+                                        {"DELIMITER": {"SIZE": 200}}
+                                    ],
+                                    "DESCRIPTION": "Тестовая карточка",
+                                    "COLOR": "#909090",
+                                    "COLOR_TOKEN": "primary"
+                                }
+                            ],
+                            "IS_EDITED": "Y",
+                            "KEYBOARD": [
+                                {
+                                    "BOT_ID": 273,
+                                    "TYPE": "BUTTON",
+                                    "LINK": "https://apidocs.bitrix24.ru",
+                                    "TEXT": "Открыть сайт",
+                                    "BLOCK": "N",
+                                    "CONTEXT": "ALL",
+                                    "DISABLED": "N",
+                                    "DISPLAY": "LINE",
+                                    "BG_COLOR_TOKEN": "primary"
+                                },
+                                {"TYPE": "NEWLINE"},
+                                {
+                                    "BOT_ID": 273,
+                                    "TYPE": "BUTTON",
+                                    "ACTION": "PUT",
+                                    "ACTION_VALUE": "/help",
+                                    "TEXT": "Подставить",
+                                    "BLOCK": "N",
+                                    "CONTEXT": "ALL",
+                                    "DISABLED": "N",
+                                    "DISPLAY": "BLOCK",
+                                    "BG_COLOR_TOKEN": "base"
+                                },
+                                {
+                                    "BOT_ID": 273,
+                                    "TYPE": "BUTTON",
+                                    "ACTION": "SEND",
+                                    "ACTION_VALUE": "Привет",
+                                    "TEXT": "Отправить",
+                                    "BLOCK": "Y",
+                                    "CONTEXT": "ALL",
+                                    "DISABLED": "N",
+                                    "DISPLAY": "BLOCK",
+                                    "BG_COLOR_TOKEN": "base"
+                                }
+                            ],
+                            "LIKE": ["14"],
+                            "REPLY_ID": "318716"
+                        },
+                        "viewedByOthers": true
+                    },
+                    "user": {
+                        "id": 273,
+                        "active": true,
+                        "name": "TestBot",
+                        "bot": true,
+                        "type": "bot"
+                    }
+                }
+                """;
+
+        GetMessageResult result = BitrixJsonMapper.fromJson(liveResponseJson, GetMessageResult.class);
+        assertThat(result).isNotNull();
+        MessageParams params = result.getMessage().getParams();
+        assertThat(params).isNotNull();
+        assertThat(params.getReplyId()).isEqualTo(318716L);
+        assertThat(params.getLike()).containsExactly(14L);
+        assertThat(params.getIsEdited()).isEqualTo(BitrixFlag.Y);
+        assertThat(params.isEdited()).isTrue();
+        assertThat(params.isDeleted()).isFalse();
+        assertThat(params.getAttach()).hasSize(1);
+        Attach attach = params.getAttach().get(0);
+        assertThat(attach.getId()).isEqualTo(1798125804L);
+        assertThat(attach.getColor()).isEqualTo("#909090");
+        assertThat(attach.getColorToken()).isEqualTo(ColorToken.PRIMARY);
+        assertThat(attach.getBlocks()).hasSize(4);
+        assertThat(attach.getBlocks().get(1)).isInstanceOf(AttachBlock.LinkBlock.class);
+        AttachBlock.LinkBlock linkBlock = (AttachBlock.LinkBlock) attach.getBlocks().get(1);
+        assertThat(linkBlock.link()).hasSize(1);
+        assertThat(linkBlock.link().get(0).getName()).isEqualTo("Документация");
+        assertThat(params.getKeyboard()).hasSize(4);
+        assertThat(params.getKeyboard().get(0).getLink()).isEqualTo("https://apidocs.bitrix24.ru");
+        assertThat(params.getKeyboard().get(1).getType()).isEqualTo(KeyboardButtonType.NEWLINE);
+        assertThat(params.getKeyboard().get(2).getAction()).isEqualTo(KeyboardButtonAction.PUT);
+        assertThat(params.getKeyboard().get(3).getAction()).isEqualTo(KeyboardButtonAction.SEND);
+        assertThat(params.getAdditionalParams()).isEmpty();
+
+        String extraParamsJson = """
+                {
+                    "FILE_ID": ["138"],
+                    "IS_DELETED": "Y",
+                    "URL_ID": ["99"],
+                    "LARGE_FONT": "Y"
+                }
+                """;
+        MessageParams extraParams = BitrixJsonMapper.fromJson(extraParamsJson, MessageParams.class);
+        assertThat(extraParams.getFileId()).containsExactly(138L);
+        assertThat(extraParams.getIsDeleted()).isEqualTo(BitrixFlag.Y);
+        assertThat(extraParams.isDeleted()).isTrue();
+        assertThat(extraParams.getParam("URL_ID").get(0).asString()).isEqualTo("99");
+        assertThat(extraParams.getParam("LARGE_FONT").asString()).isEqualTo("Y");
+
+        String serialized = BitrixJsonMapper.toJson(extraParams);
+        assertThat(serialized)
+                .contains("\"FILE_ID\":[138]")
+                .contains("\"IS_DELETED\":\"Y\"")
+                .contains("\"URL_ID\":[\"99\"]")
+                .contains("\"LARGE_FONT\":\"Y\"")
+                .doesNotContain("additionalParams");
+        MessageParams roundTrip = BitrixJsonMapper.fromJson(serialized, MessageParams.class);
+        assertThat(roundTrip).isEqualTo(extraParams);
     }
 }

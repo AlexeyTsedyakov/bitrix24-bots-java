@@ -1,8 +1,10 @@
 package io.github.bitrix24.bots.api.model.method.message.attach;
 
 import com.fasterxml.jackson.annotation.*;
+import tools.jackson.databind.JsonNode;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -10,7 +12,7 @@ import java.util.Objects;
  * Each permitted implementation serializes with exactly one uppercase key ({@code MESSAGE},
  * {@code LINK}, {@code USER}, {@code GRID}, {@code IMAGE}, {@code FILE}, or {@code DELIMITER}).
  */
-@JsonTypeInfo(use = JsonTypeInfo.Id.DEDUCTION)
+@JsonTypeInfo(use = JsonTypeInfo.Id.DEDUCTION, defaultImpl = AttachBlock.UnknownBlock.class)
 @JsonSubTypes({
         @JsonSubTypes.Type(AttachBlock.MessageBlock.class),
         @JsonSubTypes.Type(AttachBlock.LinkBlock.class),
@@ -27,7 +29,8 @@ public sealed interface AttachBlock permits
         AttachBlock.GridBlock,
         AttachBlock.ImageBlock,
         AttachBlock.FileBlock,
-        AttachBlock.DelimiterBlock {
+        AttachBlock.DelimiterBlock,
+        AttachBlock.UnknownBlock {
 
     /**
      * {@code MESSAGE} text block.
@@ -45,9 +48,10 @@ public sealed interface AttachBlock permits
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record LinkBlock(@JsonProperty("LINK") AttachLink link) implements AttachBlock {
+    record LinkBlock(@JsonProperty("LINK") List<AttachLink> link) implements AttachBlock {
         public LinkBlock {
             Objects.requireNonNull(link, "link must not be null");
+            link = List.copyOf(link);
         }
     }
 
@@ -56,9 +60,10 @@ public sealed interface AttachBlock permits
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record UserBlock(@JsonProperty("USER") AttachUser user) implements AttachBlock {
+    record UserBlock(@JsonProperty("USER") List<AttachUser> user) implements AttachBlock {
         public UserBlock {
             Objects.requireNonNull(user, "user must not be null");
+            user = List.copyOf(user);
         }
     }
 
@@ -109,16 +114,42 @@ public sealed interface AttachBlock permits
         }
     }
 
+    /**
+     * Fallback block preserving raw key-value pairs for unrecognized {@code ATTACH} block types.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record UnknownBlock(Map<String, JsonNode> properties) implements AttachBlock {
+        @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
+        public UnknownBlock(Map<String, JsonNode> properties) {
+            this.properties = properties != null ? Map.copyOf(properties) : Map.of();
+        }
+
+        @JsonValue
+        public Map<String, JsonNode> properties() {
+            return properties;
+        }
+    }
+
     static MessageBlock message(String text) {
         return new MessageBlock(text);
     }
 
     static LinkBlock link(AttachLink link) {
-        return new LinkBlock(link);
+        Objects.requireNonNull(link, "link must not be null");
+        return new LinkBlock(List.of(link));
+    }
+
+    static LinkBlock links(List<AttachLink> links) {
+        return new LinkBlock(links);
     }
 
     static UserBlock user(AttachUser user) {
-        return new UserBlock(user);
+        Objects.requireNonNull(user, "user must not be null");
+        return new UserBlock(List.of(user));
+    }
+
+    static UserBlock users(List<AttachUser> users) {
+        return new UserBlock(users);
     }
 
     static GridBlock grid(List<AttachGridItem> items) {

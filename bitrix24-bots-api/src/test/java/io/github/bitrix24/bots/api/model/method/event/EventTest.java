@@ -287,7 +287,8 @@ class EventTest {
         assertThat(methodMessage.getForward().getParentMessageId()).isEqualTo(0L);
         assertThat(methodMessage.getForward().getParentChatType()).isEmpty();
         assertThat(methodMessage.getParams()).isNotNull();
-        assertThat(methodMessage.getParams().get("REPLY_ID").asString()).isEqualTo("780");
+        assertThat(methodMessage.getParams().getReplyId()).isEqualTo(780L);
+        assertThat(methodMessage.getParams().isEdited()).isTrue();
         assertThat(methodMessage.getViewedByOthers()).isTrue();
         assertThat(methodMessage.getUnread()).isFalse();
         assertThat(methodMessage.getViewed()).isTrue();
@@ -314,8 +315,7 @@ class EventTest {
         assertThat(eventMessage.getIsSystem()).isTrue();
         assertThat(eventMessage.getUuid()).isNull();
         assertThat(eventMessage.getForward()).isNull();
-        assertThat(eventMessage.getParams().isArray()).isTrue();
-        assertThat(eventMessage.getParams()).isEmpty();
+        assertThat(eventMessage.getParams()).isNull();
         assertThat(eventMessage.getViewedByOthers()).isFalse();
         assertThat(eventMessage.getUnread()).isNull();
         assertThat(eventMessage.getViewed()).isNull();

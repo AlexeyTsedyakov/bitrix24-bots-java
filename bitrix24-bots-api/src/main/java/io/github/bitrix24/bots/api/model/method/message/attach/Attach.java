@@ -60,12 +60,20 @@ public class Attach {
         return addBlock(AttachBlock.link(link));
     }
 
+    public Attach addLinks(List<AttachLink> links) {
+        return addBlock(AttachBlock.links(links));
+    }
+
     public Attach addLink(String name, String link, String desc, String preview) {
         return addLink(AttachLink.of(name, link, desc, preview));
     }
 
     public Attach addUser(AttachUser user) {
         return addBlock(AttachBlock.user(user));
+    }
+
+    public Attach addUsers(List<AttachUser> users) {
+        return addBlock(AttachBlock.users(users));
     }
 
     public Attach addUser(String name, String avatar, String link) {

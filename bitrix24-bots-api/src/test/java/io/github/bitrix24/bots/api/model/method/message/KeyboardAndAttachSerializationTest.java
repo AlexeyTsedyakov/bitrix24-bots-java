@@ -95,7 +95,7 @@ class KeyboardAndAttachSerializationTest {
         assertThat(json).contains("\"DESCRIPTION\":\"Card summary\"");
         assertThat(json).contains("\"BLOCKS\":[");
         assertThat(json).contains("\"MESSAGE\":\"Notice title\"");
-        assertThat(json).contains("\"LINK\":{");
+        assertThat(json).contains("\"LINK\":[{");
         assertThat(json).contains("\"NAME\":\"Details\"");
         assertThat(json).contains("\"LINK\":\"https://example.com\"");
         assertThat(json).contains("\"IMAGE\":[{");

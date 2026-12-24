@@ -2,12 +2,13 @@ package io.github.bitrix24.bots.api.model.object;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.github.bitrix24.bots.api.json.BitrixObjectOrFalseDeserializer;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.jackson.Jacksonized;
-import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.time.Instant;
 
@@ -31,7 +32,9 @@ public class Message {
     private Boolean isSystem;
     private String uuid;
     private MessageForward forward;
-    private JsonNode params;
+
+    @JsonDeserialize(using = BitrixObjectOrFalseDeserializer.class)
+    private MessageParams params;
     private Boolean viewedByOthers;
 
     // Additional fields (only in method responses, e.g., imbot.v2.Chat.Message.get)
