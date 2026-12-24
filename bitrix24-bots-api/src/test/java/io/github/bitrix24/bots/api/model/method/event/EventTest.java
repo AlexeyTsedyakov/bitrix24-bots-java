@@ -1110,4 +1110,48 @@ class EventTest {
         assertThat(emptyResult.getNextOffset()).isEqualTo(1002L);
         assertThat(emptyResult.getHasMore()).isFalse();
     }
+
+    @Test
+    @DisplayName("Tests Event isUser* helpers for ONIMV2* events vs ONIMBOTV2* helpers")
+    void testUserEventHelpers() {
+        Event userMessage = Event.builder().type(EventType.ONIMV2MESSAGEADD).build();
+        assertThat(userMessage.isUserMessage()).isTrue();
+        assertThat(userMessage.isMessage()).isFalse();
+
+        Event botMessage = Event.builder().type(EventType.ONIMBOTV2MESSAGEADD).build();
+        assertThat(botMessage.isMessage()).isTrue();
+        assertThat(botMessage.isUserMessage()).isFalse();
+
+        Event userUpdate = Event.builder().type(EventType.ONIMV2MESSAGEUPDATE).build();
+        assertThat(userUpdate.isUserMessageUpdate()).isTrue();
+        assertThat(userUpdate.isMessageUpdate()).isFalse();
+
+        Event botUpdate = Event.builder().type(EventType.ONIMBOTV2MESSAGEUPDATE).build();
+        assertThat(botUpdate.isMessageUpdate()).isTrue();
+        assertThat(botUpdate.isUserMessageUpdate()).isFalse();
+
+        Event userDelete = Event.builder().type(EventType.ONIMV2MESSAGEDELETE).build();
+        assertThat(userDelete.isUserMessageDelete()).isTrue();
+        assertThat(userDelete.isMessageDelete()).isFalse();
+
+        Event botDelete = Event.builder().type(EventType.ONIMBOTV2MESSAGEDELETE).build();
+        assertThat(botDelete.isMessageDelete()).isTrue();
+        assertThat(botDelete.isUserMessageDelete()).isFalse();
+
+        Event userReaction = Event.builder().type(EventType.ONIMV2REACTIONCHANGE).build();
+        assertThat(userReaction.isUserReactionChange()).isTrue();
+        assertThat(userReaction.isReactionChange()).isFalse();
+
+        Event botReaction = Event.builder().type(EventType.ONIMBOTV2REACTIONCHANGE).build();
+        assertThat(botReaction.isReactionChange()).isTrue();
+        assertThat(botReaction.isUserReactionChange()).isFalse();
+
+        Event userJoin = Event.builder().type(EventType.ONIMV2JOINCHAT).build();
+        assertThat(userJoin.isUserJoinChat()).isTrue();
+        assertThat(userJoin.isJoinChat()).isFalse();
+
+        Event botJoin = Event.builder().type(EventType.ONIMBOTV2JOINCHAT).build();
+        assertThat(botJoin.isJoinChat()).isTrue();
+        assertThat(botJoin.isUserJoinChat()).isFalse();
+    }
 }

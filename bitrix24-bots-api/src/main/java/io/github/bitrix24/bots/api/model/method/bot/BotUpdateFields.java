@@ -22,6 +22,7 @@ import java.util.Optional;
 @NoArgsConstructor
 @AllArgsConstructor
 @Jacksonized
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class BotUpdateFields {
 

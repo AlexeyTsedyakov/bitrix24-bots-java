@@ -2,6 +2,7 @@ package io.github.bitrix24.bots.api.model.method.event;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,6 +21,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 @Jacksonized
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Event {
 
@@ -109,6 +111,51 @@ public class Event {
      */
     public boolean isContextGet() {
         return type == EventType.ONIMBOTV2CONTEXTGET;
+    }
+
+    /**
+     * Checks if this event is a user incoming message ({@link EventType#ONIMV2MESSAGEADD}).
+     *
+     * @return true if event is an {@code ONIMV2MESSAGEADD} event
+     */
+    public boolean isUserMessage() {
+        return type == EventType.ONIMV2MESSAGEADD;
+    }
+
+    /**
+     * Checks if this event is a user edited message ({@link EventType#ONIMV2MESSAGEUPDATE}).
+     *
+     * @return true if event is an {@code ONIMV2MESSAGEUPDATE} event
+     */
+    public boolean isUserMessageUpdate() {
+        return type == EventType.ONIMV2MESSAGEUPDATE;
+    }
+
+    /**
+     * Checks if this event is a user deleted message ({@link EventType#ONIMV2MESSAGEDELETE}).
+     *
+     * @return true if event is an {@code ONIMV2MESSAGEDELETE} event
+     */
+    public boolean isUserMessageDelete() {
+        return type == EventType.ONIMV2MESSAGEDELETE;
+    }
+
+    /**
+     * Checks if this event is a user reaction change ({@link EventType#ONIMV2REACTIONCHANGE}).
+     *
+     * @return true if event is an {@code ONIMV2REACTIONCHANGE} event
+     */
+    public boolean isUserReactionChange() {
+        return type == EventType.ONIMV2REACTIONCHANGE;
+    }
+
+    /**
+     * Checks if this event represents joining a chat in user event mode ({@link EventType#ONIMV2JOINCHAT}).
+     *
+     * @return true if event is an {@code ONIMV2JOINCHAT} event
+     */
+    public boolean isUserJoinChat() {
+        return type == EventType.ONIMV2JOINCHAT;
     }
 
     /**
