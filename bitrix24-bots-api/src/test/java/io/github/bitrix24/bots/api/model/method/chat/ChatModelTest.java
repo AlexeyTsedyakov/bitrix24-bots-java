@@ -2,6 +2,7 @@ package io.github.bitrix24.bots.api.model.method.chat;
 
 import io.github.bitrix24.bots.api.json.BitrixJsonMapper;
 import io.github.bitrix24.bots.api.model.common.SortOrder;
+import io.github.bitrix24.bots.api.model.object.ChatRole;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -177,7 +178,7 @@ class ChatModelTest {
         assertThat(result.getChat().getDialogId()).isEqualTo("chat5");
         assertThat(result.getChat().getName()).isEqualTo("Support Chat");
         assertThat(result.getChat().getOwner()).isEqualTo(456L);
-        assertThat(result.getChat().getRole()).isEqualTo("owner");
+        assertThat(result.getChat().getRole()).isEqualTo(ChatRole.OWNER);
         assertThat(result.getChat().getUserCounter()).isEqualTo(3);
         assertThat(result.getUsers()).hasSize(1);
         assertThat(result.getUsers().get(0).getId()).isEqualTo(456L);
@@ -267,7 +268,7 @@ class ChatModelTest {
         assertThat(result.getChat().getLastId()).isEqualTo(789L);
         assertThat(result.getChat().getMessageCount()).isEqualTo(15);
         assertThat(result.getChat().getUserCounter()).isEqualTo(3);
-        assertThat(result.getChat().getRole()).isEqualTo("owner");
+        assertThat(result.getChat().getRole()).isEqualTo(ChatRole.OWNER);
         assertThat(result.getUsers()).hasSize(1);
         assertThat(result.getUsers().get(0).getId()).isEqualTo(456L);
         assertThat(result.getUsers().get(0).getBot()).isTrue();

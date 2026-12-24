@@ -565,7 +565,7 @@ class EventTest {
         assertThat(methodChat.getColor()).isEqualTo("#4ba984");
         assertThat(methodChat.getDescription()).isEqualTo("Help desk");
         assertThat(methodChat.getExtranet()).isFalse();
-        assertThat(methodChat.getRole()).isEqualTo("owner");
+        assertThat(methodChat.getRole()).isEqualTo(ChatRole.OWNER);
         assertThat(methodChat.getContainsCollaber()).isFalse();
         assertThat(methodChat.getMuteList()).containsExactly(456L);
         assertThat(methodChat.getEntityType()).isEqualTo("LINES");
@@ -609,6 +609,20 @@ class EventTest {
         assertThat(webhookChat.getCanHaveThreads()).isTrue();
         assertThat(webhookChat.getPublicSettings().isString()).isTrue();
         assertThat(webhookChat.getPublicSettings().asString()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Tests object.ChatRole enum parsing and serialization")
+    void testChatRoleEnum() {
+        assertThat(ChatRole.fromString("owner")).isEqualTo(ChatRole.OWNER);
+        assertThat(ChatRole.fromString("MANAGER")).isEqualTo(ChatRole.MANAGER);
+        assertThat(ChatRole.fromString("member")).isEqualTo(ChatRole.MEMBER);
+        assertThat(ChatRole.fromString("guest")).isEqualTo(ChatRole.GUEST);
+        assertThat(ChatRole.fromString("none")).isEqualTo(ChatRole.NONE);
+        assertThat(ChatRole.fromString("custom")).isEqualTo(ChatRole.UNKNOWN);
+        assertThat(ChatRole.fromString("")).isNull();
+        assertThat(BitrixJsonMapper.toJson(ChatRole.OWNER)).isEqualTo("\"owner\"");
+        assertThat(BitrixJsonMapper.fromJson("\"observer\"", ChatRole.class)).isEqualTo(ChatRole.UNKNOWN);
     }
 
     @Test

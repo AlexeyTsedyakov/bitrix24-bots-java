@@ -34,7 +34,7 @@ public class Chat {
     private String avatar;
     private String description;
     private Boolean extranet;
-    private String role;
+    private ChatRole role;
     private Boolean containsCollaber;
     private List<Long> muteList;
     private String entityType;
