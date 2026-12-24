@@ -198,8 +198,8 @@ class EventTest {
         assertThat(apiUser.isAbsent()).isTrue();
         assertThat(apiUser.getDepartments()).containsExactly(1L, 5L);
         assertThat(apiUser.getPhones()).isNotNull();
-        assertThat(apiUser.getPhones().get("work_phone").asString()).isEqualTo("+11234567890");
-        assertThat(apiUser.getPhones().get("personal_mobile").asString()).isEqualTo("+10987654321");
+        assertThat(apiUser.getPhones().getWorkPhone()).isEqualTo("+11234567890");
+        assertThat(apiUser.getPhones().getPersonalMobile()).isEqualTo("+10987654321");
         assertThat(apiUser.getType()).isEqualTo("user");
         assertThat(apiUser.getInternalAccount()).isFalse();
         assertThat(apiUser.getIntranetUser()).isTrue();
@@ -233,8 +233,7 @@ class EventTest {
         assertThat(webhookUser.getDesktopLastDate()).isNull();
         assertThat(webhookUser.getAbsent()).isNull();
         assertThat(webhookUser.isAbsent()).isFalse();
-        assertThat(webhookUser.getPhones().isBoolean()).isTrue();
-        assertThat(webhookUser.getPhones().asBoolean()).isFalse();
+        assertThat(webhookUser.getPhones()).isNull();
         assertThat(webhookUser.getInternalAccount()).isTrue();
         assertThat(webhookUser.getIntranetUser()).isFalse();
     }

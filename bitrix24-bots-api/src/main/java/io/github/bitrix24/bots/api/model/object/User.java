@@ -2,13 +2,14 @@ package io.github.bitrix24.bots.api.model.object;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.github.bitrix24.bots.api.json.BitrixObjectOrFalseDeserializer;
 import io.github.bitrix24.bots.api.model.common.Gender;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.jackson.Jacksonized;
-import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.time.Instant;
 import java.util.List;
@@ -45,7 +46,9 @@ public class User {
     private Instant desktopLastDate;
     private Instant absent;
     private List<Long> departments;
-    private JsonNode phones;
+
+    @JsonDeserialize(using = BitrixObjectOrFalseDeserializer.class)
+    private UserPhones phones;
     private String type;
     private Boolean internalAccount;
     private Boolean intranetUser;
