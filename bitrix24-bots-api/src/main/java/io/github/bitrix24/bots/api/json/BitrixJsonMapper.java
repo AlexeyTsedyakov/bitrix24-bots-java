@@ -255,10 +255,27 @@ public final class BitrixJsonMapper {
      * @param payloadClass class of the payload in the {@code result} field
      * @param <T>          payload type
      * @return typed {@link BitrixResponse}
+     * @throws BitrixApiException if the response contains an error or deserialization fails
      */
     public static <T> BitrixResponse<T> parseResponse(String json, Class<T> payloadClass) {
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        JsonNode root = readTree(json);
+        boolean hasError = root.hasNonNull("error")
+                || (root.hasNonNull("error_description") && !root.path("error_description").asString("").isBlank());
+        if (hasError) {
+            String error = root.hasNonNull("error") ? root.get("error").asString(null) : null;
+            String errorDesc = root.hasNonNull("error_description") ? root.get("error_description").asString(null) : null;
+            throw new BitrixApiException(error, errorDesc);
+        }
+
         JavaType responseType = SHARED_MAPPER.getTypeFactory()
                 .constructParametricType(BitrixResponse.class, payloadClass);
-        return fromJson(json, responseType);
+        try {
+            return SHARED_MAPPER.readValue(SHARED_MAPPER.treeAsTokens(root), responseType);
+        } catch (JacksonException e) {
+            throw new BitrixApiException("Failed to deserialize JSON: " + e.getMessage(), e);
+        }
     }
 }

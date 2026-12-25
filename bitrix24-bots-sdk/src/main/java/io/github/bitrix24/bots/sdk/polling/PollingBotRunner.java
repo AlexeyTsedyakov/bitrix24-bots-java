@@ -137,7 +137,7 @@ public class PollingBotRunner implements AutoCloseable {
             throw new BitrixApiException("NULL_RESPONSE", "Received null response from imbot.v2.Event.get");
         }
 
-        EventGetResult result = response.getResultOrThrow();
+        EventGetResult result = response.getResult();
         if (result == null) {
             return false;
         }

@@ -1,5 +1,6 @@
 package io.github.bitrix24.bots.api.client;
 
+import io.github.bitrix24.bots.api.exception.BitrixApiException;
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
 import io.github.bitrix24.bots.api.model.common.batch.BatchRequest;
 import io.github.bitrix24.bots.api.model.common.batch.BatchResult;
@@ -71,16 +72,21 @@ public interface BitrixApiClient extends AutoCloseable {
      * @param responseType expected type of {@code result} payload
      * @param <T> payload type
      * @return typed {@link BitrixResponse}
+     * @throws BitrixApiException if the API returns an error or the request fails
      */
     <T> BitrixResponse<T> callMethod(String method, Object params, Class<T> responseType);
 
     /**
      * Generic call to any Bitrix24 REST API method with complex type reference.
+     *
+     * @throws BitrixApiException if the API returns an error or the request fails
      */
     <T> BitrixResponse<T> callMethod(String method, Object params, TypeReference<T> responseType);
 
     /**
      * Generic call to any Bitrix24 REST API method with Jackson {@link JavaType}.
+     *
+     * @throws BitrixApiException if the API returns an error or the request fails
      */
     <T> BitrixResponse<T> callMethod(String method, Object params, JavaType responseType);
 
@@ -89,6 +95,7 @@ public interface BitrixApiClient extends AutoCloseable {
      *
      * @param request batch request
      * @return batch response containing results and errors per command
+     * @throws BitrixApiException if the API returns an error or the request fails
      */
     BitrixResponse<BatchResult> batch(BatchRequest request);
 

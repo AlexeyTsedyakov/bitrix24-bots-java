@@ -61,13 +61,11 @@ class CommonModelTest {
 
         BitrixResponse<ItemsResult> listResponse = BitrixJsonMapper.parseResponse(listJson, ItemsResult.class);
         assertThat(listResponse).isNotNull();
-        assertThat(listResponse.isSuccess()).isTrue();
-        assertThat(listResponse.isError()).isFalse();
         assertThat(listResponse.getTotal()).isEqualTo(73);
         assertThat(listResponse.getNext()).isEqualTo(50);
         assertThat(listResponse.getTime()).isNotNull();
         assertThat(listResponse.getTime().getDuration()).isEqualTo(0.111);
-        assertThat(listResponse.getResultOrThrow().getItems())
+        assertThat(listResponse.getResult().getItems())
                 .containsExactly(new ListItem(101L), new ListItem(102L));
 
         String errorJson = """
@@ -77,13 +75,7 @@ class CommonModelTest {
                 }
                 """;
 
-        BitrixResponse<ItemsResult> errorResponse = BitrixJsonMapper.parseResponse(errorJson, ItemsResult.class);
-        assertThat(errorResponse).isNotNull();
-        assertThat(errorResponse.isError()).isTrue();
-        assertThat(errorResponse.isSuccess()).isFalse();
-        assertThat(errorResponse.getError()).isEqualTo("ACCESS_DENIED");
-        assertThat(errorResponse.getErrorDescription()).isEqualTo("Access denied");
-        assertThatThrownBy(errorResponse::getResultOrThrow)
+        assertThatThrownBy(() -> BitrixJsonMapper.parseResponse(errorJson, ItemsResult.class))
                 .isInstanceOf(BitrixApiException.class)
                 .satisfies(ex -> {
                     BitrixApiException apiEx = (BitrixApiException) ex;
@@ -98,11 +90,7 @@ class CommonModelTest {
                 }
                 """;
 
-        BitrixResponse<ItemsResult> emptyCodeError = BitrixJsonMapper.parseResponse(emptyCodeErrorJson, ItemsResult.class);
-        assertThat(emptyCodeError).isNotNull();
-        assertThat(emptyCodeError.isError()).isTrue();
-        assertThat(emptyCodeError.isSuccess()).isFalse();
-        assertThatThrownBy(emptyCodeError::getResultOrThrow)
+        assertThatThrownBy(() -> BitrixJsonMapper.parseResponse(emptyCodeErrorJson, ItemsResult.class))
                 .isInstanceOf(BitrixApiException.class)
                 .satisfies(ex -> {
                     BitrixApiException apiEx = (BitrixApiException) ex;
@@ -114,17 +102,7 @@ class CommonModelTest {
         String okJson = BitrixJsonMapper.toJson(okResponse);
         assertThat(okJson)
                 .contains("\"result\":\"done\"")
-                .doesNotContain("\"success\"")
-                .doesNotContain("\"error\"")
-                .doesNotContain("\"resultOrThrow\"");
-
-        BitrixResponse<String> errFactory = BitrixResponse.error("ACCESS_DENIED", "Access denied");
-        String errJson = BitrixJsonMapper.toJson(errFactory);
-        assertThat(errJson)
-                .contains("\"error\":\"ACCESS_DENIED\"")
-                .contains("\"error_description\":\"Access denied\"")
-                .doesNotContain("\"success\"")
-                .doesNotContain("\"resultOrThrow\"");
+                .doesNotContain("\"error\"");
     }
 
     @Test
@@ -339,11 +317,10 @@ class CommonModelTest {
 
         BitrixResponse<BatchResult> successResponse = BitrixJsonMapper.parseResponse(successJson, BatchResult.class);
         assertThat(successResponse).isNotNull();
-        assertThat(successResponse.isSuccess()).isTrue();
         assertThat(successResponse.getTime()).isNotNull();
         assertThat(successResponse.getTime().getDuration()).isEqualTo(0.05011296272277832);
 
-        BatchResult successResult = successResponse.getResultOrThrow();
+        BatchResult successResult = successResponse.getResult();
         assertThat(successResult.getResult()).containsKeys("get_user", "get_department");
         assertThat(successResult.getResultError()).isNotNull().isEmpty();
         assertThat(successResult.getResultTotal()).containsEntry("get_department", 1);
@@ -377,9 +354,8 @@ class CommonModelTest {
 
         BitrixResponse<BatchResult> errorResponse = BitrixJsonMapper.parseResponse(errorJson, BatchResult.class);
         assertThat(errorResponse).isNotNull();
-        assertThat(errorResponse.isSuccess()).isTrue();
 
-        BatchResult errorResult = errorResponse.getResultOrThrow();
+        BatchResult errorResult = errorResponse.getResult();
         assertThat(errorResult.getResult()).isNotNull().isEmpty();
         assertThat(errorResult.getResultError()).hasSize(2);
         assertThat(errorResult.getResultError().get("get_user"))
@@ -436,9 +412,8 @@ class CommonModelTest {
 
         BitrixResponse<BooleanResult> wrapped = BitrixJsonMapper.parseResponse(responseJson, BooleanResult.class);
         assertThat(wrapped).isNotNull();
-        assertThat(wrapped.isSuccess()).isTrue();
-        assertThat(wrapped.getResultOrThrow()).isNotNull();
-        assertThat(wrapped.getResultOrThrow().getResult()).isTrue();
+        assertThat(wrapped.getResult()).isNotNull();
+        assertThat(wrapped.getResult().getResult()).isTrue();
 
         BooleanResult falseResult = BitrixJsonMapper.fromJson("{\"result\": false}", BooleanResult.class);
         assertThat(falseResult).isNotNull();

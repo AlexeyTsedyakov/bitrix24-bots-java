@@ -291,6 +291,7 @@ bot.onEvent(event -> {
 > **Важно:** метод `imbot.v2.File.upload` не поддерживает вызов внутри пакетных запросов `batch` (`ERROR_BATCH_METHOD_NOT_ALLOWED`).
 
 ```java
+import io.github.bitrix24.bots.api.exception.BitrixApiException;
 import io.github.bitrix24.bots.api.model.common.BitrixResponse;
 import io.github.bitrix24.bots.api.model.file.FileUploadFields;
 import io.github.bitrix24.bots.api.model.file.FileUploadRequest;
@@ -298,29 +299,29 @@ import io.github.bitrix24.bots.api.model.file.FileUploadResult;
 
 import java.nio.file.Path;
 
-// Вариант 1: Загрузка файла напрямую из Path (имя файла и Base64 формируются автоматически)
-BitrixResponse<FileUploadResult> uploadResponse = client.file().uploadPath(
-        "chat5",
-        Path.of("report.pdf"),
-        "📊 Отчет за текущий период"
-);
+try {
+    // Вариант 1: Загрузка файла напрямую из Path (имя файла и Base64 формируются автоматически)
+    BitrixResponse<FileUploadResult> uploadResponse = client.file().uploadPath(
+            "chat5",
+            Path.of("report.pdf"),
+            "📊 Отчет за текущий период"
+    );
 
-// Вариант 2: Сборка через DTO FileUploadRequest / FileUploadFields (из byte[] или Base64)
-BitrixResponse<FileUploadResult> dtoResponse = client.file().upload(
-        FileUploadRequest.builder()
-                .dialogId("chat5")
-                .fields(FileUploadFields.ofBytes("report.pdf", fileBytes, "📊 Отчет за текущий период"))
-                .build()
-);
+    // Вариант 2: Сборка через DTO FileUploadRequest / FileUploadFields (из byte[] или Base64)
+    BitrixResponse<FileUploadResult> dtoResponse = client.file().upload(
+            FileUploadRequest.builder()
+                    .dialogId("chat5")
+                    .fields(FileUploadFields.ofBytes("report.pdf", fileBytes, "📊 Отчет за текущий период"))
+                    .build()
+    );
 
-if (uploadResponse.isSuccess()) {
     FileUploadResult result = uploadResponse.getResult();
     Long fileId = result.getFile().getId();
     Long messageId = result.getMessageId();
     System.out.println("Файл загружен! fileId=" + fileId + ", messageId=" + messageId);
-} else {
-    System.err.println("Ошибка загрузки: " + uploadResponse.getError()
-            + " — " + uploadResponse.getErrorDescription());
+} catch (BitrixApiException e) {
+    System.err.println("Ошибка загрузки: " + e.getError()
+            + " — " + e.getErrorDescription());
 }
 ```
 
@@ -333,11 +334,8 @@ import io.github.bitrix24.bots.api.model.common.BitrixResponse;
 import io.github.bitrix24.bots.api.model.file.FileDownloadResult;
 
 BitrixResponse<FileDownloadResult> downloadResponse = client.file().download(138L);
-
-if (downloadResponse.isSuccess()) {
-    String downloadUrl = downloadResponse.getResult().getDownloadUrl();
-    System.out.println("Ссылка для скачивания: " + downloadUrl);
-}
+String downloadUrl = downloadResponse.getResult().getDownloadUrl();
+System.out.println("Ссылка для скачивания: " + downloadUrl);
 ```
 
 ### 3. Отправка внешних файлов по ссылке через вложения (`Attach.addFile`)

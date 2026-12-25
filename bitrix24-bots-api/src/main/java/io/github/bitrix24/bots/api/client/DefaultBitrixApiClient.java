@@ -164,19 +164,13 @@ public class DefaultBitrixApiClient implements BitrixApiClient {
             throw new BitrixApiException("JSON_PARSE_ERROR", "Failed to parse Bitrix24 response as JSON: " + responseBody, httpResponse.getStatusCode(), e);
         }
 
-        // TODO: Может стоит сразу прокидывать исключение?
-        if (root.has("error")) {
-            String error = root.path("error").asString(null);
-            String errorDesc = root.path("error_description").asString(null);
-            BitrixTime time = root.has("time")
-                    ? BitrixJsonMapper.convertValue(root.get("time"), BitrixTime.class)
-                    : null;
+        boolean hasError = root.hasNonNull("error")
+                || (root.hasNonNull("error_description") && !root.path("error_description").asString("").isBlank());
+        if (hasError) {
+            String error = root.hasNonNull("error") ? root.get("error").asString(null) : null;
+            String errorDesc = root.hasNonNull("error_description") ? root.get("error_description").asString(null) : null;
 
-            return BitrixResponse.<T>builder()
-                    .error(error)
-                    .errorDescription(errorDesc)
-                    .time(time)
-                    .build();
+            throw new BitrixApiException(error, errorDesc, httpResponse.getStatusCode());
         }
 
         if (!httpResponse.isSuccessful()) {

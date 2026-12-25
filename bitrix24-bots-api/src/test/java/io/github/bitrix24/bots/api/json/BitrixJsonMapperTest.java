@@ -129,12 +129,10 @@ class BitrixJsonMapperTest {
 
         BitrixResponse<DummyBotPayload> response = BitrixJsonMapper.parseResponse(json, DummyBotPayload.class);
         assertThat(response).isNotNull();
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.isError()).isFalse();
         assertThat(response.getTotal()).isEqualTo(1);
         assertThat(response.getNext()).isEqualTo(0);
 
-        DummyBotPayload payload = response.getResultOrThrow();
+        DummyBotPayload payload = response.getResult();
         assertThat(payload.getId()).isEqualTo(456L);
         assertThat(payload.getBotCode()).isEqualTo("my_bot");
         assertThat(payload.getIsActive()).isTrue();
@@ -173,16 +171,15 @@ class BitrixJsonMapperTest {
         BitrixResponse<ImbotV2EventGetResult> response =
                 BitrixJsonMapper.parseResponse(responseJson, ImbotV2EventGetResult.class);
         assertThat(response).isNotNull();
-        assertThat(response.isSuccess()).isTrue();
 
-        ImbotV2EventGetResult result = response.getResultOrThrow();
+        ImbotV2EventGetResult result = response.getResult();
         assertThat(result.getNextOffset()).isEqualTo(100L);
         assertThat(result.getHasMore()).isTrue();
         assertThat(result.getHasNextPage()).isTrue();
     }
 
     @Test
-    @DisplayName("BitrixResponse<T> with error throws BitrixApiException on getResultOrThrow()")
+    @DisplayName("BitrixJsonMapper.parseResponse() throws BitrixApiException on error JSON")
     void testBitrixResponseError() {
         String json = """
                 {
@@ -191,13 +188,7 @@ class BitrixJsonMapperTest {
                 }
                 """;
 
-        BitrixResponse<DummyBotPayload> response = BitrixJsonMapper.parseResponse(json, DummyBotPayload.class);
-        assertThat(response.isSuccess()).isFalse();
-        assertThat(response.isError()).isTrue();
-        assertThat(response.getError()).isEqualTo("AUTH_ERROR");
-        assertThat(response.getErrorDescription()).isEqualTo("Wrong authorization token");
-
-        assertThatThrownBy(response::getResultOrThrow)
+        assertThatThrownBy(() -> BitrixJsonMapper.parseResponse(json, DummyBotPayload.class))
                 .isInstanceOf(BitrixApiException.class)
                 .satisfies(ex -> {
                     BitrixApiException apiEx = (BitrixApiException) ex;

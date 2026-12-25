@@ -26,8 +26,10 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class PollingBotRunnerTest {
 
@@ -106,15 +108,13 @@ class PollingBotRunnerTest {
         BotEventDispatcher dispatcher = new BotEventDispatcher();
         PollingConfig config = PollingConfig.builder().initialOffset(100L).build();
 
-        eventApi.queueResponse(BitrixResponse.error("BOT_NOT_FOUND", "Bot with this ID does not exist"));
+        eventApi.queueError(new BitrixApiException("BOT_NOT_FOUND", "Bot with this ID does not exist"));
 
         PollingBotRunner runner = new PollingBotRunner(client, dispatcher, config);
 
-        try {
-            runner.pollOnce();
-        } catch (BitrixApiException e) {
-            assertThat(e.getError()).isEqualTo("BOT_NOT_FOUND");
-        }
+        assertThatThrownBy(runner::pollOnce)
+                .isInstanceOf(BitrixApiException.class)
+                .satisfies(ex -> assertThat(((BitrixApiException) ex).getError()).isEqualTo("BOT_NOT_FOUND"));
 
         // Offset cursor must remain unchanged
         assertThat(runner.getCurrentOffset()).isEqualTo(100L);
@@ -210,7 +210,7 @@ class PollingBotRunnerTest {
                 .build();
 
         // Queue error response
-        eventApi.queueResponse(BitrixResponse.error("QUERY_LIMIT_EXCEEDED", "Too many requests"));
+        eventApi.queueError(new BitrixApiException("QUERY_LIMIT_EXCEEDED", "Too many requests"));
 
         PollingConfig config = PollingConfig.builder()
                 .initialOffset(1L)
@@ -277,11 +277,17 @@ class PollingBotRunnerTest {
 
     private static class StubEventApi implements EventApi {
         final List<EventGetRequest> recordedRequests = new ArrayList<>();
-        final List<BitrixResponse<EventGetResult>> queuedResponses = new ArrayList<>();
+        final List<Supplier<BitrixResponse<EventGetResult>>> queuedResponses = new ArrayList<>();
         final AtomicInteger callIndex = new AtomicInteger(0);
 
         void queueResponse(BitrixResponse<EventGetResult> response) {
-            queuedResponses.add(response);
+            queuedResponses.add(() -> response);
+        }
+
+        void queueError(BitrixApiException exception) {
+            queuedResponses.add(() -> {
+                throw exception;
+            });
         }
 
         @Override
@@ -289,7 +295,7 @@ class PollingBotRunnerTest {
             recordedRequests.add(request);
             int idx = callIndex.getAndIncrement();
             if (idx < queuedResponses.size()) {
-                return queuedResponses.get(idx);
+                return queuedResponses.get(idx).get();
             }
             return BitrixResponse.ok(EventGetResult.builder().events(Collections.emptyList()).nextOffset(request.getOffset()).hasMore(false).build());
         }

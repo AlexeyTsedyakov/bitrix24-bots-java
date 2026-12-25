@@ -94,8 +94,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BotRegisterResult> response = client.bot().register(fields);
 
-        assertThat(response.isSuccess()).isTrue();
-        BotRegisterResult result = response.getResultOrThrow();
+        BotRegisterResult result = response.getResult();
         assertThat(result.getBot().getId()).isEqualTo(456L);
         assertThat(result.getBot().getCode()).isEqualTo("support_bot");
         assertThat(result.getUsers()).hasSize(1);
@@ -123,8 +122,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BotUpdateResult> response = client.bot().update(456L, BotUpdateFields.builder().isHidden(true).build());
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getBot().getIsHidden()).isTrue();
+        assertThat(response.getResult().getBot().getIsHidden()).isTrue();
 
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Bot.update");
@@ -146,8 +144,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BotGetResult> response = client.bot().get("support_bot");
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getBot().getCode()).isEqualTo("support_bot");
+        assertThat(response.getResult().getBot().getCode()).isEqualTo("support_bot");
 
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Bot.get");
@@ -170,9 +167,8 @@ class BitrixApiClientTest {
 
         BitrixResponse<BotListResult> response = client.bot().list();
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getBots()).hasSize(1);
-        assertThat(response.getResultOrThrow().getHasNextPage()).isFalse();
+        assertThat(response.getResult().getBots()).hasSize(1);
+        assertThat(response.getResult().getHasNextPage()).isFalse();
 
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Bot.list");
@@ -186,8 +182,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BooleanResult> response = client.bot().unregister(456L);
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getResult().getResult()).isTrue();
 
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Bot.unregister");
@@ -226,8 +221,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<ChatAddResult> response = client.chat().add(fields);
 
-        assertThat(response.isSuccess()).isTrue();
-        ChatAddResult result = response.getResultOrThrow();
+        ChatAddResult result = response.getResult();
         assertThat(result.getChat().getId()).isEqualTo(5L);
         assertThat(result.getChat().getDialogId()).isEqualTo("chat5");
         assertThat(result.getChat().getName()).isEqualTo("Support Chat");
@@ -271,8 +265,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<ChatGetResult> response = client.chat().get("chat5");
 
-        assertThat(response.isSuccess()).isTrue();
-        ChatGetResult result = response.getResultOrThrow();
+        ChatGetResult result = response.getResult();
         assertThat(result.getChat().getId()).isEqualTo(5L);
         assertThat(result.getChat().getDialogId()).isEqualTo("chat5");
         assertThat(result.getChat().getName()).isEqualTo("Support Chat");
@@ -301,8 +294,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BooleanResult> response = client.chat().update("chat5", fields);
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getResult().getResult()).isTrue();
 
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.update");
@@ -322,8 +314,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BooleanResult> response = client.chat().setOwner("chat5", 1L);
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getResult().getResult()).isTrue();
 
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.setOwner");
@@ -342,8 +333,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BooleanResult> response = client.chat().leave("chat5");
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getResult().getResult()).isTrue();
 
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.leave");
@@ -361,8 +351,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BooleanResult> response = client.chat().addUsers("chat5", List.of(1L, 2L, 3L));
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getResult().getResult()).isTrue();
 
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.User.add");
@@ -449,9 +438,8 @@ class BitrixApiClientTest {
 
         BitrixResponse<List<User>> response = client.chat().listUsers("chat5", ChatUserListOrder.byId(SortOrder.ASC), 50);
 
-        assertThat(response.isSuccess()).isTrue();
         assertThat(response.getTime()).isNotNull();
-        List<User> users = response.getResultOrThrow();
+        List<User> users = response.getResult();
         assertThat(users).hasSize(2);
         assertThat(users.get(0).getId()).isEqualTo(1L);
         assertThat(users.get(0).getName()).isEqualTo("John Smith");
@@ -493,8 +481,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BooleanResult> response = client.chat().deleteUser("chat5", 1L);
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getResult().getResult()).isTrue();
         assertThat(response.getTime()).isNotNull();
 
         RecordedRequest req = server.takeRequest();
@@ -529,8 +516,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BooleanResult> response = client.chat().addManagers("chat5", 4L, 5L);
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getResult().getResult()).isTrue();
         assertThat(response.getTime()).isNotNull();
 
         RecordedRequest req = server.takeRequest();
@@ -565,8 +551,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BooleanResult> response = client.chat().deleteManagers("chat5", 4L, 5L);
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getResult().getResult()).isTrue();
         assertThat(response.getTime()).isNotNull();
 
         RecordedRequest req = server.takeRequest();
@@ -585,8 +570,7 @@ class BitrixApiClientTest {
         server.enqueue(new MockResponse().setBody("{\"result\": {\"result\": true}}").setHeader("Content-Type", "application/json"));
 
         BitrixResponse<BooleanResult> typingResp = client.chat().sendTyping("chat5", 15);
-        assertThat(typingResp.isSuccess()).isTrue();
-        assertThat(typingResp.getResultOrThrow().getResult()).isTrue();
+        assertThat(typingResp.getResult().getResult()).isTrue();
 
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.InputAction.notify");
@@ -615,8 +599,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BooleanResult> response = client.chat().setTextFieldEnabled("chat5", false);
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getResult().getResult()).isTrue();
         assertThat(response.getTime()).isNotNull();
 
         RecordedRequest req = server.takeRequest();
@@ -661,8 +644,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<SendMessageResult> response = client.message().send(request);
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getId()).isEqualTo(789L);
+        assertThat(response.getResult().getId()).isEqualTo(789L);
 
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.Message.send");
@@ -680,8 +662,7 @@ class BitrixApiClientTest {
         // 1. update
         server.enqueue(new MockResponse().setBody("{\"result\": {\"result\": true}}").setHeader("Content-Type", "application/json"));
         BitrixResponse<BooleanResult> updateResp = client.message().update(789L, "Updated message");
-        assertThat(updateResp.isSuccess()).isTrue();
-        assertThat(updateResp.getResultOrThrow().getResult()).isTrue();
+        assertThat(updateResp.getResult().getResult()).isTrue();
 
         RecordedRequest req1 = server.takeRequest();
         assertThat(req1.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.Message.update");
@@ -690,8 +671,7 @@ class BitrixApiClientTest {
         // 2. delete
         server.enqueue(new MockResponse().setBody("{\"result\": {\"result\": true}}").setHeader("Content-Type", "application/json"));
         BitrixResponse<BooleanResult> delResp = client.message().delete(789L);
-        assertThat(delResp.isSuccess()).isTrue();
-        assertThat(delResp.getResultOrThrow().getResult()).isTrue();
+        assertThat(delResp.getResult().getResult()).isTrue();
 
         RecordedRequest req2 = server.takeRequest();
         assertThat(req2.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.Message.delete");
@@ -708,9 +688,8 @@ class BitrixApiClientTest {
                 }
                 """).setHeader("Content-Type", "application/json"));
         BitrixResponse<ReadMessageResult> readResp = client.message().read("chat5", 789L);
-        assertThat(readResp.isSuccess()).isTrue();
-        assertThat(readResp.getResultOrThrow().getChatId()).isEqualTo(5L);
-        assertThat(readResp.getResultOrThrow().getViewedMessages()).containsExactly(785L, 786L, 789L);
+        assertThat(readResp.getResult().getChatId()).isEqualTo(5L);
+        assertThat(readResp.getResult().getViewedMessages()).containsExactly(785L, 786L, 789L);
 
         RecordedRequest req3 = server.takeRequest();
         assertThat(req3.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Chat.Message.read");
@@ -756,9 +735,8 @@ class BitrixApiClientTest {
 
         BitrixResponse<GetMessageResult> response = client.message().get(789L);
 
-        assertThat(response.isSuccess()).isTrue();
         assertThat(response.getTime()).isNotNull();
-        GetMessageResult result = response.getResultOrThrow();
+        GetMessageResult result = response.getResult();
         assertThat(result.getMessage().getId()).isEqualTo(789L);
         assertThat(result.getMessage().getChatId()).isEqualTo(5L);
         assertThat(result.getMessage().getText()).isEqualTo("Привет! Как дела?");
@@ -840,9 +818,8 @@ class BitrixApiClientTest {
 
         BitrixResponse<GetMessageContextResult> response = client.message().getContext(789L, 20);
 
-        assertThat(response.isSuccess()).isTrue();
         assertThat(response.getTime()).isNotNull();
-        GetMessageContextResult result = response.getResultOrThrow();
+        GetMessageContextResult result = response.getResult();
         assertThat(result.getMessages()).hasSize(2);
         assertThat(result.getMessages().get(0).getId()).isEqualTo(785L);
         assertThat(result.getMessages().get(1).getId()).isEqualTo(789L);
@@ -884,8 +861,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BooleanResult> response = client.message().addReaction(789L, Reaction.LIKE);
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getResult().getResult()).isTrue();
         assertThat(response.getTime()).isNotNull();
 
         RecordedRequest req = server.takeRequest();
@@ -920,8 +896,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<BooleanResult> response = client.message().deleteReaction(789L, Reaction.LIKE);
 
-        assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getResultOrThrow().getResult()).isTrue();
+        assertThat(response.getResult().getResult()).isTrue();
         assertThat(response.getTime()).isNotNull();
 
         RecordedRequest req = server.takeRequest();
@@ -953,8 +928,7 @@ class BitrixApiClientTest {
                 """).setHeader("Content-Type", "application/json"));
 
         BitrixResponse<CommandRegisterResult> regResp = client.command().register("help", "Help Command");
-        assertThat(regResp.isSuccess()).isTrue();
-        assertThat(regResp.getResultOrThrow().getCommand().getId()).isEqualTo("42");
+        assertThat(regResp.getResult().getCommand().getId()).isEqualTo("42");
 
         RecordedRequest req1 = server.takeRequest();
         assertThat(req1.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Command.register");
@@ -962,8 +936,7 @@ class BitrixApiClientTest {
         // 2. answer
         server.enqueue(new MockResponse().setBody("{\"result\": {\"result\": true}}").setHeader("Content-Type", "application/json"));
         BitrixResponse<BooleanResult> ansResp = client.command().answer(42L, 789L, "chat5", "Command response text");
-        assertThat(ansResp.isSuccess()).isTrue();
-        assertThat(ansResp.getResultOrThrow().getResult()).isTrue();
+        assertThat(ansResp.getResult().getResult()).isTrue();
 
         RecordedRequest req2 = server.takeRequest();
         assertThat(req2.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Command.answer");
@@ -971,8 +944,7 @@ class BitrixApiClientTest {
         // 3. unregister
         server.enqueue(new MockResponse().setBody("{\"result\": {\"result\": true}}").setHeader("Content-Type", "application/json"));
         BitrixResponse<BooleanResult> unregResp = client.command().unregister(42L);
-        assertThat(unregResp.isSuccess()).isTrue();
-        assertThat(unregResp.getResultOrThrow().getResult()).isTrue();
+        assertThat(unregResp.getResult().getResult()).isTrue();
 
         RecordedRequest req3 = server.takeRequest();
         assertThat(req3.getPath()).isEqualTo("/rest/1/secret_key/imbot.v2.Command.unregister");
@@ -1015,9 +987,8 @@ class BitrixApiClientTest {
 
         BitrixResponse<CommandUpdateResult> response = client.command().update(42L, fields);
 
-        assertThat(response.isSuccess()).isTrue();
         assertThat(response.getTime()).isNotNull();
-        CommandUpdateResult result = response.getResultOrThrow();
+        CommandUpdateResult result = response.getResult();
         assertThat(result.getCommand().getId()).isEqualTo("42");
         assertThat(result.getCommand().getBotId()).isEqualTo(456L);
         assertThat(result.getCommand().getCommand()).isEqualTo("/help");
@@ -1069,9 +1040,8 @@ class BitrixApiClientTest {
 
         BitrixResponse<CommandListResult> response = client.command().list();
 
-        assertThat(response.isSuccess()).isTrue();
         assertThat(response.getTime()).isNotNull();
-        CommandListResult result = response.getResultOrThrow();
+        CommandListResult result = response.getResult();
         assertThat(result.getCommands()).hasSize(1);
         var command = result.getCommands().get(0);
         assertThat(command.getId()).isEqualTo("42");
@@ -1116,8 +1086,7 @@ class BitrixApiClientTest {
 
         BitrixResponse<EventGetResult> response = client.event().get(1000L, 50, true);
 
-        assertThat(response.isSuccess()).isTrue();
-        EventGetResult result = response.getResultOrThrow();
+        EventGetResult result = response.getResult();
         assertThat(result.getEvents()).hasSize(1);
         assertThat(result.getEvents().get(0).getEventId()).isEqualTo(1001L);
         assertThat(result.getEvents().get(0).getType()).isEqualTo(EventType.ONIMBOTV2MESSAGEADD);
@@ -1145,8 +1114,7 @@ class BitrixApiClientTest {
                 """).setHeader("Content-Type", "application/json"));
 
         BitrixResponse<Map> userResp = client.callMethod("user.current", null, Map.class);
-        assertThat(userResp.isSuccess()).isTrue();
-        assertThat(userResp.getResultOrThrow().get("NAME")).isEqualTo("John");
+        assertThat(userResp.getResult().get("NAME")).isEqualTo("John");
 
         RecordedRequest req1 = server.takeRequest();
         assertThat(req1.getPath()).isEqualTo("/rest/1/secret_key/user.current");
@@ -1167,8 +1135,7 @@ class BitrixApiClientTest {
                 """).setHeader("Content-Type", "application/json"));
 
         BitrixResponse<BatchResult> batchResp = client.batch(Map.of("get_user", "user.current"));
-        assertThat(batchResp.isSuccess()).isTrue();
-        BatchResult batchResult = batchResp.getResultOrThrow();
+        BatchResult batchResult = batchResp.getResult();
         assertThat(batchResult.getResult()).containsKey("get_user");
         assertThat(batchResult.getResultTotal()).containsEntry("get_user", 1);
 
@@ -1177,7 +1144,7 @@ class BitrixApiClientTest {
     }
 
     @Test
-    @DisplayName("Should parse Bitrix error and throw BitrixApiException on getResultOrThrow()")
+    @DisplayName("Should immediately throw BitrixApiException on Bitrix error response")
     void testApiErrorResponse() {
         String errorJson = """
                 {
@@ -1187,17 +1154,46 @@ class BitrixApiClientTest {
                 """;
         server.enqueue(new MockResponse().setResponseCode(400).setBody(errorJson).setHeader("Content-Type", "application/json"));
 
-        BitrixResponse<SendMessageResult> response = client.message().send("chat1", "");
-
-        assertThat(response.isSuccess()).isFalse();
-        assertThat(response.isError()).isTrue();
-        assertThat(response.getError()).isEqualTo("EMPTY_MESSAGE");
-        assertThat(response.getErrorDescription()).isEqualTo("Message is empty");
-
-        assertThatThrownBy(response::getResultOrThrow)
+        assertThatThrownBy(() -> client.message().send("chat1", ""))
                 .isInstanceOf(BitrixApiException.class)
                 .hasMessageContaining("EMPTY_MESSAGE")
-                .hasMessageContaining("Message is empty");
+                .hasMessageContaining("Message is empty")
+                .satisfies(ex -> {
+                    BitrixApiException apiEx = (BitrixApiException) ex;
+                    assertThat(apiEx.getError()).isEqualTo("EMPTY_MESSAGE");
+                    assertThat(apiEx.getErrorDescription()).isEqualTo("Message is empty");
+                    assertThat(apiEx.getHttpStatusCode()).isEqualTo(400);
+                });
+    }
+
+    @Test
+    @DisplayName("Should throw BitrixApiException when error code is empty string with description")
+    void testApiEmptyErrorCodeResponse() {
+        String errorJson = """
+                {
+                    "error": "",
+                    "error_description": "Not found"
+                }
+                """;
+        server.enqueue(new MockResponse().setResponseCode(404).setBody(errorJson).setHeader("Content-Type", "application/json"));
+
+        assertThatThrownBy(() -> client.message().send("chat1", "hi"))
+                .isInstanceOf(BitrixApiException.class)
+                .satisfies(ex -> {
+                    BitrixApiException apiEx = (BitrixApiException) ex;
+                    assertThat(apiEx.getError()).isEmpty();
+                    assertThat(apiEx.getErrorDescription()).isEqualTo("Not found");
+                    assertThat(apiEx.getHttpStatusCode()).isEqualTo(404);
+                });
+    }
+
+    @Test
+    @DisplayName("Should not treat explicit null error field as an error")
+    void testApiNullErrorFieldIsSuccess() {
+        server.enqueue(new MockResponse().setBody("{\"error\": null, \"result\": true}").setHeader("Content-Type", "application/json"));
+
+        BitrixResponse<Boolean> response = client.callMethod("user.current", null, Boolean.class);
+        assertThat(response.getResult()).isTrue();
     }
 
     @Test
@@ -1211,7 +1207,7 @@ class BitrixApiClientTest {
         try (BitrixApiClient oauthClient = BitrixApiClient.create(oauthConfig)) {
             server.enqueue(new MockResponse().setBody("{\"result\": true}").setHeader("Content-Type", "application/json"));
             BitrixResponse<Boolean> directBoolResp = oauthClient.callMethod("user.current", null, Boolean.class);
-            assertThat(directBoolResp.getResultOrThrow()).isTrue();
+            assertThat(directBoolResp.getResult()).isTrue();
 
             RecordedRequest request = server.takeRequest();
             assertThat(request.getHeader("Authorization")).isEqualTo("Bearer test_access_token_xyz");
@@ -1244,8 +1240,7 @@ class BitrixApiClientTest {
         BitrixResponse<FileUploadResult> uploadResp = client.file()
                 .uploadBytes("chat5", "report.pdf", contentBytes, "Here is the report");
 
-        assertThat(uploadResp.isSuccess()).isTrue();
-        FileUploadResult uploadResult = uploadResp.getResultOrThrow();
+        FileUploadResult uploadResult = uploadResp.getResult();
         assertThat(uploadResult.getMessageId()).isEqualTo(123L);
         assertThat(uploadResult.getChatId()).isEqualTo(5L);
         assertThat(uploadResult.getDialogId()).isEqualTo("chat5");
@@ -1276,8 +1271,7 @@ class BitrixApiClientTest {
         server.enqueue(new MockResponse().setBody(downloadJson).setHeader("Content-Type", "application/json"));
 
         BitrixResponse<FileDownloadResult> downloadResp = client.file().download(138L);
-        assertThat(downloadResp.isSuccess()).isTrue();
-        assertThat(downloadResp.getResultOrThrow().getDownloadUrl())
+        assertThat(downloadResp.getResult().getDownloadUrl())
                 .isEqualTo("https://test.bitrix24.ru/rest/download.json?token=imbot%7C123");
 
         RecordedRequest downloadReq = server.takeRequest();
@@ -1313,9 +1307,8 @@ class BitrixApiClientTest {
 
         BitrixResponse<RevisionGetResult> response = client.revision().get();
 
-        assertThat(response.isSuccess()).isTrue();
         assertThat(response.getTime()).isNotNull();
-        RevisionGetResult result = response.getResultOrThrow();
+        RevisionGetResult result = response.getResult();
         assertThat(result.getRest()).isEqualTo(35);
         assertThat(result.getWeb()).isEqualTo(131);
         assertThat(result.getMobile()).isEqualTo(34);
@@ -1346,9 +1339,8 @@ class BitrixApiClientTest {
 
         BitrixResponse<Boolean> response = client.im().subscribeEvents();
 
-        assertThat(response.isSuccess()).isTrue();
         assertThat(response.getTime()).isNotNull();
-        assertThat(response.getResultOrThrow()).isTrue();
+        assertThat(response.getResult()).isTrue();
 
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/im.v2.Event.subscribe");
@@ -1375,9 +1367,8 @@ class BitrixApiClientTest {
 
         BitrixResponse<Boolean> response = client.im().unsubscribeEvents();
 
-        assertThat(response.isSuccess()).isTrue();
         assertThat(response.getTime()).isNotNull();
-        assertThat(response.getResultOrThrow()).isTrue();
+        assertThat(response.getResult()).isTrue();
 
         RecordedRequest req = server.takeRequest();
         assertThat(req.getPath()).isEqualTo("/rest/1/secret_key/im.v2.Event.unsubscribe");
@@ -1438,9 +1429,8 @@ class BitrixApiClientTest {
 
         BitrixResponse<EventGetResult> response = client.im().getEvents(2000L, 50);
 
-        assertThat(response.isSuccess()).isTrue();
         assertThat(response.getTime()).isNotNull();
-        EventGetResult result = response.getResultOrThrow();
+        EventGetResult result = response.getResult();
         assertThat(result.getNextOffset()).isEqualTo(2002L);
         assertThat(result.getHasMore()).isFalse();
         assertThat(result.getEvents()).hasSize(1);
@@ -1516,9 +1506,8 @@ class BitrixApiClientTest {
         BitrixResponse<FileUploadResult> response = client.im()
                 .uploadFileBytes("chat5", "report.txt", "Hello World!".getBytes(StandardCharsets.UTF_8), "Here is the report");
 
-        assertThat(response.isSuccess()).isTrue();
         assertThat(response.getTime()).isNotNull();
-        FileUploadResult result = response.getResultOrThrow();
+        FileUploadResult result = response.getResult();
         assertThat(result.getMessageId()).isEqualTo(38655L);
         assertThat(result.getChatId()).isEqualTo(4415L);
         assertThat(result.getDialogId()).isEqualTo("chat4415");
@@ -1575,9 +1564,8 @@ class BitrixApiClientTest {
 
         BitrixResponse<FileDownloadResult> response = client.im().downloadFile("chat5", 138L);
 
-        assertThat(response.isSuccess()).isTrue();
         assertThat(response.getTime()).isNotNull();
-        assertThat(response.getResultOrThrow().getDownloadUrl())
+        assertThat(response.getResult().getDownloadUrl())
                 .isEqualTo("https://test.bitrix24.ru/rest/download.json?token=im%7CaW123");
 
         RecordedRequest req = server.takeRequest();
